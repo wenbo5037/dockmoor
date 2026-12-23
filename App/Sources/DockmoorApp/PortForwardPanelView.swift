@@ -54,16 +54,12 @@ struct PortForwardPanelView: View {
                 .lineLimit(1)
 
             if !forwards.forwardings.isEmpty {
-                Text(verbatim: "\(forwards.activeCount)/\(forwards.forwardings.count)")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .padding(.horizontal, 6)
-                    .frame(height: 20)
-                    .background(
-                        theme.badgeBackground.color,
-                        in: Capsule()
-                    )
-                    .help("运行中 / 全部转发")
+                StatusBadge(
+                    text: "\(forwards.activeCount)/\(forwards.forwardings.count)",
+                    theme: theme,
+                    monospaced: true
+                )
+                .help("运行中 / 全部转发")
             }
 
             Spacer(minLength: 0)
@@ -166,7 +162,7 @@ struct PortForwardPanelView: View {
                         )
                     }
 
-                    Text(verbatim: "优先复用已有 SSH 主连接（ControlMaster）；没有可用主连接或复用失败时启动独立 ssh 进程。首次独立连接前需完成主机指纹确认。")
+                    Text(verbatim: "首次连接某台主机时需要确认主机指纹；关闭对应标签页或点击移除会结束转发。")
                         .font(.system(size: 11))
                         .foregroundStyle(theme.textSecondary.color.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
@@ -180,46 +176,16 @@ struct PortForwardPanelView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "arrow.left.arrow.right.circle")
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(theme.focusBorder.color.opacity(0.85))
-                .padding(.top, LayoutMetrics.spacingL)
-            Text(verbatim: "暂无端口转发")
-                .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
-                .foregroundStyle(theme.textPrimary.color)
-            Text(verbatim: "支持本地转发（-L）、远程转发（-R）与 SOCKS 动态代理（-D）。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                openDraft()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text(verbatim: "新增转发…")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                }
-                .foregroundStyle(theme.listSelectionForeground.color)
-                .padding(.horizontal, LayoutMetrics.spacingS)
-                .frame(height: LayoutMetrics.minHitTarget)
-                .background(
-                    theme.badgeBackground.color,
-                    in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        .strokeBorder(theme.focusBorder.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                )
-            }
-            .buttonStyle(.plain)
-            .padding(.top, LayoutMetrics.spacingXS)
-            .help("新增端口转发")
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, LayoutMetrics.spacingM)
+        EmptyStateView(
+            systemImage: "arrow.left.arrow.right.circle",
+            title: "暂无端口转发",
+            detail: "支持本地转发（-L）、远程转发（-R）与 SOCKS 动态代理（-D）。",
+            actionTitle: "新增转发…",
+            actionSystemImage: "plus",
+            action: { openDraft() },
+            theme: theme
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -269,12 +235,12 @@ private struct ForwardRowView: View {
     private var modeText: String {
         switch info.mode {
         case "mux":
-            return "复用 ControlMaster"
+            return "复用 SSH 连接"
         case "process":
             if info.pid > 0 {
-                return "独立 ssh 进程 · PID \(info.pid)"
+                return "独立连接 · PID \(info.pid)"
             }
-            return "独立 ssh 进程"
+            return "独立连接"
         default:
             return info.mode
         }

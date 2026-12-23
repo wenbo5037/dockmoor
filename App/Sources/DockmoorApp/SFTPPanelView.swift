@@ -729,21 +729,14 @@ struct SFTPPanelView: View {
     }
 
     private func sectionEmptyState(systemImage: String, title: String, detail: String) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.system(size: 24, weight: .light))
-                .foregroundStyle(theme.textSecondary.color.opacity(0.75))
-            Text(verbatim: title)
-                .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
-                .foregroundStyle(theme.textPrimary.color)
-            Text(verbatim: detail)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, LayoutMetrics.spacingL)
+        EmptyStateView(
+            systemImage: systemImage,
+            title: title,
+            detail: detail,
+            theme: theme,
+            iconSize: 24
+        )
+        .padding(.top, LayoutMetrics.spacingS)
     }
 
     private func connectionSummary(_ session: RPCSFTPInfo) -> some View {
@@ -805,60 +798,24 @@ struct SFTPPanelView: View {
 
     private var emptyState: some View {
         VStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "folder.circle")
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(theme.focusBorder.color.opacity(0.85))
-                .padding(.top, LayoutMetrics.spacingL)
-            Text(verbatim: "未连接 SFTP")
-                .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
-                .foregroundStyle(theme.textPrimary.color)
-            Text(verbatim: "浏览远端主机目录并上传/下载文件。首次连接会要求确认主机指纹。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            EmptyStateView(
+                systemImage: "folder.circle",
+                title: "未连接 SFTP",
+                detail: "浏览远端主机目录并上传/下载文件。首次连接会要求确认主机指纹。",
+                actionTitle: "连接 SFTP…",
+                actionSystemImage: "folder.badge.plus",
+                action: { openDraft() },
+                theme: theme
+            )
             if let host = activeHost {
                 Text(verbatim: "当前 SSH：\(host.username.isEmpty ? host.hostname : host.username + "@" + host.hostname):\(host.port)")
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(theme.textSecondary.color.opacity(0.9))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 2)
+                    .padding(.horizontal, LayoutMetrics.panelInset)
             }
-            Button {
-                openDraft()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "folder.badge.plus")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text(verbatim: "连接 SFTP…")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                }
-                .foregroundStyle(theme.listSelectionForeground.color)
-                .padding(.horizontal, LayoutMetrics.spacingS)
-                .frame(height: LayoutMetrics.minHitTarget)
-                .background(
-                    theme.badgeBackground.color,
-                    in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        .strokeBorder(theme.focusBorder.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                )
-            }
-            .buttonStyle(.plain)
-            .padding(.top, LayoutMetrics.spacingXS)
-            .help("连接 SFTP")
-
-            Text(verbatim: "支持密钥、ssh-agent 与已保存的 SSH 密码；首次连接会要求确认主机指纹。")
-                .font(.system(size: 11))
-                .foregroundStyle(theme.textSecondary.color.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
         }
-        .padding(.horizontal, LayoutMetrics.panelInset)
-        .padding(.bottom, LayoutMetrics.spacingM)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 

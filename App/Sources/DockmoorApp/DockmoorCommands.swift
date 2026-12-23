@@ -66,6 +66,70 @@ struct DockmoorCommands: Commands {
             }
         }
 
+        CommandMenu("标签页") {
+            Button("上一个标签页") {
+                Task { @MainActor in app.terminal.selectPreviousTab() }
+            }
+            .keyboardShortcut("[", modifiers: [.command, .shift])
+            .disabled(app.terminal.tabs.count < 2)
+
+            Button("下一个标签页") {
+                Task { @MainActor in app.terminal.selectNextTab() }
+            }
+            .keyboardShortcut("]", modifiers: [.command, .shift])
+            .disabled(app.terminal.tabs.count < 2)
+
+            Divider()
+
+            Button("标签页 1") { Task { @MainActor in app.terminal.selectTab(at: 0) } }
+                .keyboardShortcut("1", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 1)
+            Button("标签页 2") { Task { @MainActor in app.terminal.selectTab(at: 1) } }
+                .keyboardShortcut("2", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 2)
+            Button("标签页 3") { Task { @MainActor in app.terminal.selectTab(at: 2) } }
+                .keyboardShortcut("3", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 3)
+            Button("标签页 4") { Task { @MainActor in app.terminal.selectTab(at: 3) } }
+                .keyboardShortcut("4", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 4)
+            Button("标签页 5") { Task { @MainActor in app.terminal.selectTab(at: 4) } }
+                .keyboardShortcut("5", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 5)
+            Button("标签页 6") { Task { @MainActor in app.terminal.selectTab(at: 5) } }
+                .keyboardShortcut("6", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 6)
+            Button("标签页 7") { Task { @MainActor in app.terminal.selectTab(at: 6) } }
+                .keyboardShortcut("7", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 7)
+            Button("标签页 8") { Task { @MainActor in app.terminal.selectTab(at: 7) } }
+                .keyboardShortcut("8", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 8)
+            Button("标签页 9") { Task { @MainActor in app.terminal.selectTab(at: 8) } }
+                .keyboardShortcut("9", modifiers: .command)
+                .disabled(app.terminal.tabs.count < 9)
+
+            Divider()
+
+            Button("左右分屏") {
+                Task { @MainActor in
+                    guard app.core.isConnected else { return }
+                    _ = app.terminal.splitActivePane(axis: .horizontal, core: app.core)
+                }
+            }
+            .keyboardShortcut("d", modifiers: .command)
+            .disabled(!app.core.isConnected || !app.terminal.canSplitActivePane)
+
+            Button("上下分屏") {
+                Task { @MainActor in
+                    guard app.core.isConnected else { return }
+                    _ = app.terminal.splitActivePane(axis: .vertical, core: app.core)
+                }
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+            .disabled(!app.core.isConnected || !app.terminal.canSplitActivePane)
+        }
+
         CommandGroup(after: .sidebar) {
             Button(app.layout.isRightPanelVisible ? "隐藏右侧面板" : "显示右侧面板") {
                 Task { @MainActor in

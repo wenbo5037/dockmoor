@@ -20,6 +20,7 @@ struct WorkspaceButtonLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
     private var foregroundColor: ThemeColor {
+        if !isEnabled { return theme.textDisabled }
         switch kind {
         case .primary: return theme.windowBackground
         case .secondary: return theme.buttonForeground
@@ -28,6 +29,7 @@ struct WorkspaceButtonLabel: View {
     }
 
     private var backgroundColor: Color {
+        if !isEnabled { return theme.buttonBackground.color }
         switch kind {
         case .primary: return theme.focusBorder.color
         case .secondary: return theme.buttonBackground.color
@@ -36,6 +38,7 @@ struct WorkspaceButtonLabel: View {
     }
 
     private var borderColor: Color {
+        if !isEnabled { return theme.inputBorder.color }
         switch kind {
         case .primary: return Color.clear
         case .secondary: return theme.panelBorder.color.opacity(0.55)
@@ -68,7 +71,6 @@ struct WorkspaceButtonLabel: View {
                 .strokeBorder(borderColor, lineWidth: LayoutMetrics.borderWidth)
         )
         .contentShape(Rectangle())
-        .opacity(isEnabled ? 1 : 0.42)
     }
 }
 
@@ -86,6 +88,72 @@ struct WorkspaceButtonStyle: ButtonStyle {
 @Observable
 final class WorkspaceChromeState {
     var isNewConnectionMenuPresented = false
+}
+
+/// 统一空状态：图标、标题、说明与可选主操作；右侧面板与列表空态共用。
+struct EmptyStateView: View {
+    let systemImage: String
+    let title: String
+    let detail: String
+    var actionTitle: String? = nil
+    var actionSystemImage: String = "plus"
+    var action: (() -> Void)? = nil
+    let theme: Theme
+    var iconSize: CGFloat = 30
+    var topPadding: CGFloat = LayoutMetrics.spacingL
+
+    var body: some View {
+        VStack(spacing: LayoutMetrics.spacingXS) {
+            Image(systemName: systemImage)
+                .font(.system(size: iconSize, weight: .light))
+                .foregroundStyle(theme.focusBorder.color.opacity(0.85))
+                .padding(.top, topPadding)
+            Text(verbatim: title)
+                .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
+                .foregroundStyle(theme.textPrimary.color)
+            Text(verbatim: detail)
+                .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                .foregroundStyle(theme.textSecondary.color)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    WorkspaceButtonLabel(
+                        title: actionTitle,
+                        systemImage: actionSystemImage,
+                        kind: .primary,
+                        theme: theme,
+                        height: LayoutMetrics.minHitTarget
+                    )
+                }
+                .buttonStyle(WorkspaceButtonStyle())
+                .padding(.top, LayoutMetrics.spacingXS)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// 统一胶囊状态徽标（计数、连接模式、运行状态等）。
+struct StatusBadge: View {
+    let text: String
+    let theme: Theme
+    var foreground: ThemeColor? = nil
+    var background: ThemeColor? = nil
+    var monospaced: Bool = false
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.system(
+                size: 11,
+                weight: .medium,
+                design: monospaced ? .monospaced : .default
+            ))
+            .foregroundStyle((foreground ?? theme.textSecondary).color)
+            .padding(.horizontal, 6)
+            .frame(height: 20)
+            .background((background ?? theme.badgeBackground).color, in: Capsule())
+    }
 }
 
 /// 弹出菜单行的按下反馈（普通态不画背景，按下时使用列表悬停色）。

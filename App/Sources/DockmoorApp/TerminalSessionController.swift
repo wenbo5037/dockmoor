@@ -2,6 +2,7 @@ import AppKit
 import DockmoorFrames
 import DockmoorRPC
 import DockmoorTerminal
+import DockmoorUI
 import Foundation
 import Observation
 
@@ -1758,6 +1759,30 @@ final class TerminalSessionController {
         guard tabs.contains(where: { $0.id == id }) else { return }
         selectedTabID = id
         refreshRDPFocus()
+    }
+
+    /// 当前标签在标签数组中的索引；未选择或标签已消失时返回 nil。
+    private var currentTabIndex: Int? {
+        guard let id = selectedTabID else { return nil }
+        return tabs.firstIndex(where: { $0.id == id })
+    }
+
+    /// 按位置切换标签（菜单 ⌘1…⌘9）：越界索引会被忽略。
+    func selectTab(at index: Int) {
+        guard let clamped = TabCycler.clampedIndex(index, count: tabs.count) else { return }
+        selectTab(tabs[clamped].id)
+    }
+
+    /// 切换到下一个标签（⌘⇧]），末尾回到第一个。
+    func selectNextTab() {
+        guard let index = TabCycler.nextIndex(current: currentTabIndex, count: tabs.count) else { return }
+        selectTab(tabs[index].id)
+    }
+
+    /// 切换到上一个标签（⌘⇧[），开头回到最后一个。
+    func selectPreviousTab() {
+        guard let index = TabCycler.previousIndex(current: currentTabIndex, count: tabs.count) else { return }
+        selectTab(tabs[index].id)
     }
 
     /// 根据当前选中标签与 App 活跃状态刷新所有 RDP 窗格的聚焦状态（后台标签/窗口失活降帧）。
