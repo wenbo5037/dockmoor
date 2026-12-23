@@ -1,0 +1,4 @@
+module DockmoorRPC {
+header "DockmoorRPC-Swift.h"
+export *
+}

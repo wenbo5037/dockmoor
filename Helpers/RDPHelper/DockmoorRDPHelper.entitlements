@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      DockmoorRDPHelper 通过 Homebrew 固定版本 FreeRDP 3.35.0 的动态库运行。
+      Hardened Runtime 默认要求被加载动态库与主程序 Team ID 一致；
+      FreeRDP/Homebrew 库与 ad-hoc 签名的 helper 不同，因此仅对 helper
+      关闭库校验。主 App 与 Go 内核不包含此 entitlement，也不链接 FreeRDP。
+    -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+</dict>
+</plist>

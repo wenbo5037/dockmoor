@@ -1,0 +1,84 @@
+package rpc
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+
+	"dockmoor/core/internal/forward"
+	"dockmoor/core/internal/ssh"
+)
+
+func (s *Server) handleForwardCreate(req Request) *Response {
+	if s.forwards == nil {
+		return errorResponse(req.ID, CodeInternalError, "port forwarding is not available")
+	}
+	var params ForwardCreateParams
+	if err := decodeParams(req.Params, &params); err != nil {
+		return errorResponse(req.ID, CodeInvalidParams, "invalid forward.create params")
+	}
+	info, err := s.forwards.Create(context.Background(), ssh.ResolveRequest{
+		Target:     params.Target,
+		User:       params.User,
+		Port:       params.Port,
+		ConfigPath: params.ConfigPath,
+	}, forward.Spec{
+		Kind:       forward.Kind(params.Kind),
+		ListenHost: params.ListenHost,
+		ListenPort: params.ListenPort,
+		DestHost:   params.DestHost,
+		DestPort:   params.DestPort,
+	})
+	if err != nil {
+		return forwardErrorResponse(req.ID, err)
+	}
+	return resultResponse(req.ID, info)
+}
+
+func (s *Server) handleForwardList(req Request) *Response {
+	if s.forwards == nil {
+		return errorResponse(req.ID, CodeInternalError, "port forwarding is not available")
+	}
+	return resultResponse(req.ID, ForwardListResult{Forwardings: s.forwards.List()})
+}
+
+func (s *Server) handleForwardCancel(req Request) *Response {
+	if s.forwards == nil {
+		return errorResponse(req.ID, CodeInternalError, "port forwarding is not available")
+	}
+	var params ForwardCancelParams
+	if err := decodeParams(req.Params, &params); err != nil {
+		return errorResponse(req.ID, CodeInvalidParams, "invalid forward.cancel params")
+	}
+	if params.ID == "" {
+		return errorResponse(req.ID, CodeInvalidParams, "id is required")
+	}
+	if err := s.forwards.Cancel(context.Background(), params.ID); err != nil {
+		if errors.Is(err, forward.ErrNotFound) {
+			return errorResponse(req.ID, CodeForwardNotFound, "forwarding not found: "+params.ID)
+		}
+		return errorResponse(req.ID, CodeInternalError, err.Error())
+	}
+	return resultResponse(req.ID, OKResult{OK: true})
+}
+
+func forwardErrorResponse(id json.RawMessage, err error) *Response {
+	switch {
+	case errors.Is(err, forward.ErrInvalidSpec):
+		return errorResponse(id, CodeInvalidParams, err.Error())
+	case errors.Is(err, forward.ErrUnavailable):
+		return errorResponse(id, CodeInternalError, "port forwarding is not available")
+	case errors.Is(err, forward.ErrDuplicate):
+		return errorResponse(id, CodeForwardDuplicate, err.Error())
+	case errors.Is(err, forward.ErrClosed):
+		return errorResponse(id, CodeInternalError, "port forwarding manager is closed")
+	case errors.Is(err, ssh.ErrInvalidTarget),
+		errors.Is(err, ssh.ErrInvalidUser),
+		errors.Is(err, ssh.ErrInvalidPort),
+		errors.Is(err, ssh.ErrInvalidConfigPath),
+		errors.Is(err, ssh.ErrConfigNotFound):
+		return sshErrorResponse(id, err)
+	default:
+		return errorResponse(id, CodeInternalError, err.Error())
+	}
+}

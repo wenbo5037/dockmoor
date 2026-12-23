@@ -1,0 +1,109 @@
+{
+  "" : {
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RDPCertificate.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPCertificate~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RDPStream.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RDPStream~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RPCClient.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCClient~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RPCProtocol.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/RPCProtocol~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TelnetConnectModel.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TelnetConnectModel~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TerminalFrame.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalFrame~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TerminalStream.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/TerminalStream~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/UnixSocket.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/UnixSocket~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/VNCConnectModel.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCConnectModel~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/VNCStream.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/DockmoorRPC-t.build/Objects-normal/arm64/VNCStream~partial.swiftmodule"
+  }
+}

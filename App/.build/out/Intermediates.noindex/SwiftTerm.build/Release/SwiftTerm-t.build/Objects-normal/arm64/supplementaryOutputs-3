@@ -1,0 +1,12 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/AppleTerminalView.swift" : {
+    "abi-baseline-json" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm.abi.json",
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm-primary.dia",
+    "objc-header" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm-Swift.h",
+    "swiftdoc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm.swiftdoc",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm.swiftmodule",
+    "swiftsourceinfo" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Release/SwiftTerm-t.build/Objects-normal/arm64/SwiftTerm.swiftsourceinfo"
+  }
+}

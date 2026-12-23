@@ -1,0 +1,10 @@
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RDPCertificate.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RDPStream.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RPCClient.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RPCProtocol.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TelnetConnectModel.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TerminalFrame.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/TerminalStream.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/UnixSocket.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/VNCConnectModel.swift
+/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/VNCStream.swift

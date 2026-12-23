@@ -1,0 +1,716 @@
+[
+  {
+    "isFramework" : true,
+    "moduleName" : "Accessibility",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-2EC8OJIPQ9O4B.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "AppKit",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-3UJ3MRPZW6LQ2.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "ColorSync",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-2EHM236RL0VSB.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Combine",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Combine-20NY59BKZTCGY.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreAudio",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-2W63VYQUGPCLM.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreData",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-2NR89N3HMSROH.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-1XIPB7ZMJJMM7.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreGraphics",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-30LIUCEDJGXE7.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreImage",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-202RWLMKPM7O8.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreMedia",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-XSMWH53OJEM6.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreText",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-2AYCR80NHXRDV.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreTransferable",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-1B715V05HPX0S.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreVideo",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-205OLRINYZD5X.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Darwin",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-VB1DA1MJB8HP.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "DataDetection",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-19D3VWRAN2GGZ.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "DeveloperToolsSupport",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-PXEM7X9SKNVI.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Dispatch",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-EGPRZFUAL1WA.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "DockmoorFrames",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Products\/Debug\/DockmoorFrames.swiftmodule\/arm64-apple-macos.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "DockmoorUI",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Products\/Debug\/DockmoorUI.swiftmodule\/arm64-apple-macos.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Foundation",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-33GSQOS8ZVYF.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "IOKit",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-IZ4EC67QGPA.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "ImageIO",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-1BJLCX6FFBUGQ.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Metal",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-FUJWFPZN327B.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "OSLog",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-1U6IZVQ43QC8V.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-26W78TDS3LLZP.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Observation",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Observation-13LQD0VF3SOWA.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "QuartzCore",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-S5ZCP627V3JV.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Spatial",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-3SXJCPGYTX98U.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Swift",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Swift-XTU7TUPEMQDQ.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "SwiftOnoneSupport",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftOnoneSupport-3HCD137N9I12W.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "SwiftUI",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-F2PFTWA3687G.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "SwiftUICore",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-MJN6ZH3D2F8S.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Symbols",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-3UV9CLYKF846H.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Synchronization",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Synchronization-1X2P25AYCMF4C.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "System",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/System-1L879ITQ048DP.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Testing",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Intermediates.noindex\/SwiftExplicitPrecompiledModules\/Testing-2Z8M1IWYCIF4K.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "UniformTypeIdentifiers",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-VJTCRY7ZDOJR.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "XPC",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-388O6676TPPGH.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-SO6YMBHMYI1.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Concurrency",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Concurrency-1Z0U9C4TXFBJ0.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-20G1V9PMDYP84.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-3Q0VB6JZ58TAX.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-8QCC8PR49EMO.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_StringProcessing",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_StringProcessing-1V2PA1PRADGWW.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "_Testing_AppKit",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Intermediates.noindex\/SwiftExplicitPrecompiledModules\/_Testing_AppKit-3QJYL26MK3W3D.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "_Testing_CoreGraphics",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Intermediates.noindex\/SwiftExplicitPrecompiledModules\/_Testing_CoreGraphics-2VRXA0S7E2Y4B.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "_Testing_Foundation",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/Intermediates.noindex\/SwiftExplicitPrecompiledModules\/_Testing_Foundation-MLGHGIJPW5M6.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "os",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/os-UOZ5JELU3XUF.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "simd",
+    "modulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/simd-37K1V9AQS96B9.swiftmodule"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-C11OFH6LN3EOO41JKG4NMM3XM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Accessibility"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/AppKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-5RJLDUK8M87CBGASGIZ8D8MGN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AppKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/ApplicationServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-58ABHAYY3J5S90RLGH6QBHKO5.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ApplicationServices"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-857OIRHLG4BDISRV41ZZ9BHZ2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CFNetwork"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/cups.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-ALC2SXH30SLY3N24RG65WWZOT.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CUPS"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Carbon.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-BF283XRQJJNHN0EE9O2RWL0GA.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Carbon"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/ColorSync.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-A4L2A8PACYYXP1988L13EJ08L.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ColorSync"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreAudio.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-DHVLSNMEDAMDY5UEDNK7ZQCOK.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreAudio"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreAudioTypes.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-3XOR1WZ4YH76UBMKWIX0JSY3C.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreAudioTypes"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-6RF0T5HHY48786QYOZQBZAKC2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreData"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-6BXSURHOMG0WUPVLKMWT5K9RV.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-1WFAT0MC5UX3T1BTAHIW4LJOM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreGraphics"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-OETT3WYYDHBOLOB6T9E8NMAO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreImage"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreMedia.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-8FZQLM0KV73BRJNXIKJ0FL5V2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreMedia"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-2X6P5V9SB27KYA8318CDRINPD.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreServices"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-DFSW7ZOB0BEK1LSG0SQ87FZQL.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreText"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-9APNIN4YKPXMRSYKUXISP04XK.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreTransferable"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-74Q21QTZ4G6JGEXQC19Z9UFU8.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreVideo"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/Darwin.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-39787370DXNB9QXV8LUQD9IZW.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Darwin"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-9B2AD21CX4SCQ1MLR6NXKT5FU.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DataDetection"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-3H4CKPOE6GZ6Z8SXMY8M4V36V.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DeveloperToolsSupport"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-498LFH9JL484ZF1PIWJZW607Q.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DiskArbitration"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/dispatch.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-4G5TST6PGTECR3E79PYSOSL9T.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Dispatch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-1VKRGQCEV08FOOW12JWMIHMA0.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Foundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-4V3R08JVLZMKEL9JO73BOZT27.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "IOKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-REW2HPMFJ2V6E64Z0HHMALEV.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "IOSurface"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-758196CROC1PG15W8WD01PWZC.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ImageIO"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinBasic.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-9SCAQERTJNLIW4WQX3T1NWLIT.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "MachO"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-5QOUNA682NYCLDI0TCZ7DKKE.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Metal"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-80A6GYM076X0Y9R0B5M15GFPN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "OSLog"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/ObjectiveC.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-9NJSMXVBJY32C4G9EVV62KXCS.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/OpenGL.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-84D94ER29S1L4JK7ZMJ6M4QCB.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "OpenGL"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-ED60P6AGL30DTNI7LRWHN5JYM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "QuartzCore"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Security-EM1TV3M3W71U04QYSX8A4Z2TR.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Security"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/Spatial\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-1QF6Z75X9W6V1K6GUCBG6YT4O.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Spatial"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-4ALP4B3HU98E2AJAP4SM4GRHM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/SwiftUI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-P3KLJ0KHAMFFA6E0D614P845.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftUI"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-EXXV6XCL39VLQGUVFB6SQK4K6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftUICore"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-Q5TFS25OSEEZQ4WLE6FO91CF.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Symbols"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-9I498JAH3U6ZHQU9YOQHJY2SC.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "UniformTypeIdentifiers"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/xpc.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-64F37T4QJPHNTH4WXLDO65JI6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "XPC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-86AGZZGKG0QUEOT6324GHIFHH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_AvailabilityInternal"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-AIBF9YRXM4AA73YD454VM9BGM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-2VMPCU3CW4HG2785DX529IT7V.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_intrinsics"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-2AW2Q0YDI0LDBTN6IADIQUK8H.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_inttypes"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-BEH0CB41NLJYX9Q0B7CYX1KC3.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_limits"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-8VRT5JIRQFRHC78WS59Q2H05Q.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdarg"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-7G56F3AJ96Q1KJ5EUV9L2PI4C.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdatomic"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-BB8TC1B1CW503H1ZABDGVR7Y8.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdbool"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-EF82V7SDJCSBBX6P1GO3CXFKP.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stddef"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-BRR71AZZ4PXVV6JVMGFIY5XWO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdint"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-5F8ZKDJA5AKI2DIHI8MIPVHII.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_tgmath"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-4ULWQH5PAHFKWL4E8165BQ809.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-EMY3UUX64WPHYNHUAT56X2DR2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinFoundation3.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-3QXR4LUJNLF7NCJ84DEQCTDY7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-3ER9WGLPVDW83HL7UX10H4QSO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_SwiftConcurrencyShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/launch.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/launch-EQN92WE24H2YUUTO5Z5VTXLM7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "launch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/libDER\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-3FU0S45DGWQRXJ42HFNN07B1C.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libDER"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/libkern.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-3F3PYW2T7ZBUSJRO2NOUB9S7A.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libkern"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/os-EA7YXHRZQDLHULH87LGHOVE24.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-8HUTIG38UTFZ37TOMIUU3SQ6I.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_object"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-9YKTWDL2LWSRLKDHZ4IMIBDNB.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_workgroup"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-BKX0IS3ROG01UKUN8ZVVIMI2D.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrauth"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-3L6R4PHGGOLDFE2RMYJKBDWBQ.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrcheck"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/simd\/module.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/simd-3XNI4V5EAD64VNLVWI51RFVO5.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "simd"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/c_standard_library.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-8N6R1S9OVWFBU1BA5Z1G1H0XO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "string_h"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.3.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/wenbo\/projects\/dockmoor\/App\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-BCA6CUFKRV6XH1CZ47SHP0JT0.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "sys_types"
+  }
+]

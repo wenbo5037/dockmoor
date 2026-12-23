@@ -1,0 +1,66 @@
+{
+  "" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/LayoutMetrics.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/LayoutMetrics.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/LayoutMetrics.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/LayoutMetrics.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/PrivateFileWriter.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/PrivateFileWriter.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/PrivateFileWriter.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/PrivateFileWriter.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/SettingsFonts.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsFonts.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsFonts.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsFonts.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/SettingsModels.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsModels.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsModels.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsModels.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/SettingsStore.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsStore.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsStore.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/SettingsStore.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/StructureResizeHandle.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/StructureResizeHandle.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/StructureResizeHandle.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/StructureResizeHandle.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/Theme.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/Theme.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/Theme.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/Theme.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/ThemeCatalog.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeCatalog.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeCatalog.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeCatalog.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/ThemeColor.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeColor.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeColor.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeColor.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/ThemeDocument.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeDocument.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeDocument.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/ThemeDocument.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/WorkspaceLayout.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/WorkspaceLayout.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/WorkspaceLayout.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/WorkspaceLayout.o"
+  }
+}

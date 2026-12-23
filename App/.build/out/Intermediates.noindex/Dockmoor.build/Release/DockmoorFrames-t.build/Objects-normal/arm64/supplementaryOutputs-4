@@ -1,0 +1,12 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/FrameCanvasView.swift" : {
+    "abi-baseline-json" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames.abi.json",
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.dia",
+    "objc-header" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-Swift.h",
+    "swiftdoc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames.swiftdoc",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames.swiftmodule",
+    "swiftsourceinfo" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames.swiftsourceinfo"
+  }
+}

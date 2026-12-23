@@ -1,0 +1,41 @@
+{
+  "" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/DockmoorFrames-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/FrameCanvasView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameCanvasView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameCanvasView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameCanvasView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/FrameKeyMapper.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameKeyMapper.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameKeyMapper.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameKeyMapper.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/FrameSurface.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameSurface.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameSurface.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameSurface.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/FrameTypes.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameTypes.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameTypes.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/FrameTypes.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/VNCFrameCanvasView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameCanvasView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameCanvasView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameCanvasView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorFrames/VNCFrameInput.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameInput.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameInput.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorFrames-t.build/Objects-normal/arm64/VNCFrameInput.o"
+  }
+}

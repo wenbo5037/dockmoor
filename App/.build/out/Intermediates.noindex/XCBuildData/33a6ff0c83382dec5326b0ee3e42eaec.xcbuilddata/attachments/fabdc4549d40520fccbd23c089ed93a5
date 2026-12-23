@@ -1,0 +1,4 @@
+module DockmoorFrames {
+header "DockmoorFrames-Swift.h"
+export *
+}

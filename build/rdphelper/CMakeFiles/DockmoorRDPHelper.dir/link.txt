@@ -1,0 +1,1 @@
+/usr/bin/cc -O3 -DNDEBUG -arch arm64 -mmacosx-version-min=14.0 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/DockmoorRDPHelper.dir/main.c.o CMakeFiles/DockmoorRDPHelper.dir/frame_ring.c.o -o DockmoorRDPHelper  /opt/homebrew/Cellar/freerdp/3.35.0/lib/libfreerdp3.dylib /opt/homebrew/Cellar/freerdp/3.35.0/lib/libwinpr3.dylib

@@ -1,0 +1,51 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/Buffer.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Buffer.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Buffer.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Buffer.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Buffer.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Buffer.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/BufferLine.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferLine.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferLine.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferLine.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferLine.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferLine.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/BufferSet.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferSet.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferSet.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferSet.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferSet.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/BufferSet.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/CharData.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharData.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharData.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharData.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharData.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharData.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/CharSets.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharSets.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharSets.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharSets.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharSets.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CharSets.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/CircularList.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CircularList.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CircularList.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CircularList.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CircularList.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/CircularList.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/.build/checkouts/SwiftTerm/Sources/SwiftTerm/Colors.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Colors.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Colors.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Colors.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Colors.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/SwiftTerm.build/Debug/SwiftTerm-t.build/Objects-normal/arm64/Colors.swiftdeps"
+  }
+}

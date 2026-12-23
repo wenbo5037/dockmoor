@@ -1,0 +1,121 @@
+{
+  "" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/AppDelegate.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/CorePaths.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CorePaths.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CorePaths.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CorePaths.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/CoreService.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CoreService.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CoreService.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/CoreService.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/DockmoorApp.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/GroupTagManagerView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostEditorView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostListController.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostListController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostListController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostListController.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostSidebarView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/PortForwardController.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/PortForwardPanelView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/RDPCertificatePromptView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/RightPanelView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SFTPController.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPController.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SFTPPanelView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SerialSessionView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SettingsUIState.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SettingsView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/SettingsView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TelnetSessionView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TerminalSessionController.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TerminalSplitWorkspace.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/VNCConnectView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/VNCConnectView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/VNCConnectView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/VNCConnectView.o"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/WorkspaceSkeleton.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.o"
+  }
+}

@@ -1,0 +1,3 @@
+/Users/wenbo/projects/dockmoor/build/vnchelper/CMakeFiles/DockmoorVNCHelper.dir
+/Users/wenbo/projects/dockmoor/build/vnchelper/CMakeFiles/edit_cache.dir
+/Users/wenbo/projects/dockmoor/build/vnchelper/CMakeFiles/rebuild_cache.dir

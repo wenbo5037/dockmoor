@@ -1,0 +1,219 @@
+{
+  "" : {
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/Dockmoor-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/AppDelegate.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/AppDelegate~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/CorePaths.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CorePaths~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/CoreService.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/CoreService~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/DockmoorApp.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/GroupTagManagerView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostEditorView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostListController.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostListController~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostSidebarView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostSidebarView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/PortForwardController.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardController~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/PortForwardPanelView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/PortForwardPanelView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/RDPCertificatePromptView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RDPCertificatePromptView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/RightPanelView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/RightPanelView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SFTPController.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPController~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SFTPPanelView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SFTPPanelView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SerialSessionView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SerialSessionView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SettingsUIState.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsUIState~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/SettingsView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/SettingsView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TelnetSessionView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TelnetSessionView~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TerminalSessionController.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSessionController~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/TerminalSplitWorkspace.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/TerminalSplitWorkspace~partial.swiftmodule"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/WorkspaceSkeleton.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.dia",
+    "index-unit-output-path" : "/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton.swiftdeps",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/WorkspaceSkeleton~partial.swiftmodule"
+  }
+}

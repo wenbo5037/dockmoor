@@ -1,0 +1,16 @@
+{
+  "" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary.dia",
+    "emit-module-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary-emit-module.dia",
+    "pch" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/DockmoorTerminal-primary.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorTerminal/TerminalEmulatorView.swift" : {
+    "index-unit-output-path" : "/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/TerminalEmulatorView.o",
+    "llvm-bc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/TerminalEmulatorView.bc",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorTerminal-t.build/Objects-normal/arm64/TerminalEmulatorView.o"
+  }
+}

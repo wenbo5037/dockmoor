@@ -1,0 +1,23 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/DockmoorApp.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/DockmoorApp.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/GroupTagManagerView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/GroupTagManagerView.swiftdeps"
+  },
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorApp/HostEditorView.swift" : {
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.dia",
+    "object" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.o",
+    "swift-dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Debug/Dockmoor-p.build/Objects-normal/arm64/HostEditorView.swiftdeps"
+  }
+}

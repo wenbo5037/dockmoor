@@ -1,0 +1,12 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorRPC/RDPCertificate.swift" : {
+    "abi-baseline-json" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC.abi.json",
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-primary.dia",
+    "objc-header" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC-Swift.h",
+    "swiftdoc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC.swiftdoc",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC.swiftmodule",
+    "swiftsourceinfo" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorRPC-t.build/Objects-normal/arm64/DockmoorRPC.swiftsourceinfo"
+  }
+}

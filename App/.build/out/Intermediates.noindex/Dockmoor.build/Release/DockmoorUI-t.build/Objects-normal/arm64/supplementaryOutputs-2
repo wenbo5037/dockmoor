@@ -1,0 +1,12 @@
+{
+  "/Users/wenbo/projects/dockmoor/App/Sources/DockmoorUI/LayoutMetrics.swift" : {
+    "abi-baseline-json" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI.abi.json",
+    "const-values" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.swiftconstvalues",
+    "dependencies" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.d",
+    "diagnostics" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-primary.dia",
+    "objc-header" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI-Swift.h",
+    "swiftdoc" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI.swiftdoc",
+    "swiftmodule" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI.swiftmodule",
+    "swiftsourceinfo" : "/Users/wenbo/projects/dockmoor/App/.build/out/Intermediates.noindex/Dockmoor.build/Release/DockmoorUI-t.build/Objects-normal/arm64/DockmoorUI.swiftsourceinfo"
+  }
+}
