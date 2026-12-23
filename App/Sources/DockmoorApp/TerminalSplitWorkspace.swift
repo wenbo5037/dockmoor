@@ -204,7 +204,7 @@ private struct TerminalPaneContainerView: View {
                 )
                 .padding(LayoutMetrics.spacingXS)
                 .allowsHitTesting(false)
-                .help("当前 VNC 流量经 SSH 隧道转发，helper 只连接 127.0.0.1 本地端口")
+                .help("当前 VNC 流量经 SSH 隧道转发，仅连接本机转发端口")
             } else if pane.kind.isTelnet, case .connected = pane.state {
                 HStack(spacing: 4) {
                     Image(systemName: "lock.open")
@@ -229,6 +229,14 @@ private struct TerminalPaneContainerView: View {
         }
     }
 
+    private var connectCancelTitle: String {
+        tab.panes.count > 1 ? "取消并关闭窗格" : "取消连接"
+    }
+
+    private var connectCancelAction: () -> Void {
+        tab.panes.count > 1 ? onClosePane : onCloseTab
+    }
+
     @ViewBuilder
     private var paneOverlay: some View {
         switch pane.state {
@@ -237,13 +245,17 @@ private struct TerminalPaneContainerView: View {
                 stateOverlayCard(
                     title: "正在打开串口 \(config.port)…",
                     detail: serialParamsSummary(config),
-                    tint: theme.warning
+                    tint: theme.warning,
+                    onCancel: connectCancelAction,
+                    cancelTitle: connectCancelTitle
                 )
             } else {
                 stateOverlayCard(
                     title: "正在准备本地终端…",
                     detail: nil,
-                    tint: theme.warning
+                    tint: theme.warning,
+                    onCancel: connectCancelAction,
+                    cancelTitle: connectCancelTitle
                 )
             }
         case .connecting:
@@ -258,7 +270,9 @@ private struct TerminalPaneContainerView: View {
                     stateOverlayCard(
                         title: "正在通过 SSH 隧道连接 \(pane.title)…",
                         detail: "建立 SSH 本地转发，等待远端 VNC 认证与首帧画面",
-                        tint: theme.warning
+                        tint: theme.warning,
+                        onCancel: connectCancelAction,
+                        cancelTitle: connectCancelTitle
                     )
                 }
             } else if pane.kind.isRDP {
@@ -272,14 +286,18 @@ private struct TerminalPaneContainerView: View {
                     stateOverlayCard(
                         title: "正在连接 \(pane.title)…",
                         detail: "正在确认服务器证书并建立 RDP（NLA + TLS）会话",
-                        tint: theme.warning
+                        tint: theme.warning,
+                        onCancel: connectCancelAction,
+                        cancelTitle: connectCancelTitle
                     )
                 }
             } else if pane.kind.isTelnet {
                 stateOverlayCard(
                     title: "正在连接 \(pane.title)…",
                     detail: "正在建立 Telnet 明文连接（无传输加密、不校验服务器身份）",
-                    tint: theme.warning
+                    tint: theme.warning,
+                    onCancel: connectCancelAction,
+                    cancelTitle: connectCancelTitle
                 )
             } else if let prompt = pane.hostKeyPrompt {
                 HostKeyPromptView(prompt: prompt) { accept in
@@ -291,7 +309,9 @@ private struct TerminalPaneContainerView: View {
                 stateOverlayCard(
                     title: "正在连接 \(pane.title)…",
                     detail: "正在预检主机密钥并建立 SSH 会话",
-                    tint: theme.warning
+                    tint: theme.warning,
+                    onCancel: connectCancelAction,
+                    cancelTitle: connectCancelTitle
                 )
             }
         case .failed(let message):
@@ -357,16 +377,21 @@ private struct TerminalPaneContainerView: View {
         }
     }
 
-    private func stateOverlayCard(title: String, detail: String?, tint: ThemeColor) -> some View {
+    private func stateOverlayCard(
+        title: String,
+        detail: String?,
+        tint: ThemeColor,
+        onCancel: (() -> Void)? = nil,
+        cancelTitle: String = "取消连接"
+    ) -> some View {
         ZStack {
             theme.windowBackground.color.opacity(0.72)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             VStack(spacing: LayoutMetrics.spacingS) {
                 HStack(spacing: LayoutMetrics.spacingXS) {
-                    Circle()
-                        .fill(tint.color)
-                        .frame(width: 8, height: 8)
+                    ProgressView()
+                        .controlSize(.small)
                     Text(verbatim: title)
                         .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .medium))
                         .foregroundStyle(theme.textPrimary.color)
@@ -377,16 +402,25 @@ private struct TerminalPaneContainerView: View {
                         .font(.system(size: LayoutMetrics.fontSizeSecondary))
                         .foregroundStyle(theme.textSecondary.color)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let onCancel {
+                    Button(action: onCancel) {
+                        SheetButtonLabel(title: cancelTitle, kind: .secondary, theme: theme)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, LayoutMetrics.spacingXS)
                 }
             }
             .padding(LayoutMetrics.spacingL)
+            .frame(maxWidth: 460)
             .background(
                 theme.overlayBackground.color,
                 in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    .strokeBorder(theme.panelBorder.color, lineWidth: LayoutMetrics.borderWidth)
+                    .strokeBorder(tint.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
             )
             .padding(LayoutMetrics.spacingL)
         }
@@ -418,6 +452,12 @@ private struct TerminalPaneContainerView: View {
         }
     }
 
+    private func copyDiagnostics(title: String, message: String) {
+        let text = "\(title)\n\(message)"
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
     private func failedOverlay(
         title: String,
         message: String,
@@ -447,35 +487,24 @@ private struct TerminalPaneContainerView: View {
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: LayoutMetrics.spacingS) {
+                    Button {
+                        copyDiagnostics(title: title, message: message)
+                    } label: {
+                        SheetButtonLabel(title: "复制诊断信息", kind: .quiet, theme: theme, systemImage: "doc.on.doc", height: LayoutMetrics.toolbarButtonHeight)
+                    }
+                    .buttonStyle(.plain)
+                    .help("复制错误标题与详情到剪贴板")
+
                     Spacer(minLength: 0)
+
                     Button(action: onClose) {
-                        Text(verbatim: closeTitle)
-                            .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                            .foregroundStyle(theme.buttonForeground.color)
-                            .padding(.horizontal, LayoutMetrics.spacingS)
-                            .frame(height: LayoutMetrics.toolbarButtonHeight)
-                            .background(
-                                theme.buttonBackground.color,
-                                in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            )
+                        SheetButtonLabel(title: closeTitle, kind: .secondary, theme: theme, height: LayoutMetrics.toolbarButtonHeight)
                     }
                     .buttonStyle(.plain)
 
                     if let retryTitle, let onRetry {
                         Button(action: onRetry) {
-                            Text(verbatim: retryTitle)
-                                .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                                .foregroundStyle(theme.buttonForeground.color)
-                                .padding(.horizontal, LayoutMetrics.spacingS)
-                                .frame(height: LayoutMetrics.toolbarButtonHeight)
-                                .background(
-                                    theme.buttonBackground.color,
-                                    in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                                        .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                                )
+                            SheetButtonLabel(title: retryTitle, kind: .primary, theme: theme, height: LayoutMetrics.toolbarButtonHeight)
                         }
                         .buttonStyle(.plain)
                         .help(retryHelp ?? "重新打开该串口会话")
@@ -549,38 +578,14 @@ struct HostKeyPromptView: View {
                     Button {
                         onDecision(false)
                     } label: {
-                        Text(verbatim: "拒绝")
-                            .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                            .foregroundStyle(theme.buttonForeground.color)
-                            .padding(.horizontal, LayoutMetrics.spacingM)
-                            .frame(height: LayoutMetrics.controlHeight)
-                            .background(
-                                theme.inputBackground.color,
-                                in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                                    .strokeBorder(theme.error.color.opacity(0.65), lineWidth: LayoutMetrics.borderWidth)
-                            )
+                        SheetButtonLabel(title: "拒绝", kind: .secondary, theme: theme)
                     }
                     .buttonStyle(.plain)
 
                     Button {
                         onDecision(true)
                     } label: {
-                        Text(verbatim: "接受并连接")
-                            .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                            .foregroundStyle(theme.buttonForeground.color)
-                            .padding(.horizontal, LayoutMetrics.spacingM)
-                            .frame(height: LayoutMetrics.controlHeight)
-                            .background(
-                                theme.buttonBackground.color,
-                                in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                                    .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                            )
+                        SheetButtonLabel(title: "接受并连接", kind: .primary, theme: theme, systemImage: "checkmark")
                     }
                     .buttonStyle(.plain)
                 }

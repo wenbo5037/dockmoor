@@ -115,6 +115,8 @@ final class HostEditorDraft: Identifiable {
     var selectedTags: [String]
     var tagInput: String
     var notes: String
+    /// 编辑表单中是否展开 RDP / VNC 高级协议配置（默认收起）。
+    var showsProtocolOptions = false
 
     /// 当前管理的凭据用途；每个用途使用独立的 Keychain 账户。
     var credentialPurpose: CredentialPurpose = .ssh

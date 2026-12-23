@@ -106,14 +106,6 @@ struct SettingsView: View {
             resetDefaultsButton
                 .padding(.horizontal, LayoutMetrics.spacingXS)
 
-            Text(verbatim: "连接、通用与安全设置\n将随对应功能阶段接入。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textDisabled.color)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, LayoutMetrics.spacingS)
-                .padding(.top, LayoutMetrics.spacingXS)
-                .padding(.bottom, LayoutMetrics.spacingS)
         }
         .frame(width: 180, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .topLeading)
@@ -219,11 +211,11 @@ struct SettingsView: View {
         case .fixed:
             return "安全规则、Dockmoor Aurora 核心色板与排版基线固定项，仅只读展示，不提供关闭开关或编辑控件。"
         case .connection:
-            return "SSH config、超时、心跳与转发设置将随 SSH 阶段接入。"
+            return "连接默认值。"
         case .general:
-            return "启动恢复、关闭确认与日志保留将随对应阶段接入。"
+            return "通用偏好。"
         case .security:
-            return "日志查看、主机指纹与 Keychain 管理将随安全阶段接入。"
+            return "安全与凭据。"
         }
     }
 

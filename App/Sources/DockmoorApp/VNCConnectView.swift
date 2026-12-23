@@ -14,70 +14,27 @@ struct VNCConnectSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    securityCard
-                    tunnelSection
-                    remoteSection
-                    resolutionSection
-                    credentialSection
-                    if let validation = draft.validationMessage {
-                        validationBanner(validation)
-                    }
-                }
-                .padding(LayoutMetrics.spacingM)
+        DockmoorSheet(
+            title: "通过 VNC 连接",
+            systemImage: "display",
+            width: 580,
+            height: 610,
+            errorMessage: draft.errorMessage,
+            closeDisabled: draft.isSubmitting,
+            onClose: { terminal.dismissVNCSheet() }
+        ) {
+            securityCard
+            tunnelSection
+            remoteSection
+            resolutionSection
+            credentialSection
+            if let validation = draft.validationMessage {
+                validationBanner(validation)
             }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        } footer: {
+            footerContent
         }
-        .frame(width: 580, height: 610)
-        .background(theme.windowBackground.color)
-        .preferredColorScheme(.dark)
         .interactiveDismissDisabled(draft.isSubmitting)
-    }
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "display")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "通过 VNC 连接（强制 SSH 隧道）")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                terminal.dismissVNCSheet()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.isSubmitting)
-            .help("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     private var securityCard: some View {
@@ -89,7 +46,7 @@ struct VNCConnectSheet: View {
                 Text(verbatim: "VNC 流量强制经 SSH 隧道转发")
                     .font(.system(size: LayoutMetrics.fontSizeBody, weight: .semibold))
                     .foregroundStyle(theme.textPrimary.color)
-                Text(verbatim: "独立 VNC helper 只连接 127.0.0.1 本地转发端口，不直连远端 VNC 地址。SSH 主机密钥按 known_hosts 严格校验；首次连接会在窗格内弹出指纹确认，接受后写入 known_hosts。")
+                Text(verbatim: "VNC 流量始终经 SSH 隧道转发，本机不会直连远端 VNC 地址。首次连接会要求确认 SSH 主机指纹，接受后写入 known_hosts。")
                     .font(.system(size: LayoutMetrics.fontSizeSecondary))
                     .foregroundStyle(theme.textSecondary.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -216,7 +173,7 @@ struct VNCConnectSheet: View {
                 }
                 .frame(width: 120, alignment: .leading)
             }
-            Text(verbatim: "必须与远端 VNC framebuffer 完全一致，否则会以 resolution_mismatch 失败。最大 7680×4320，并受三缓冲帧环 512 MiB 上限约束。")
+            Text(verbatim: "请按远端桌面实际分辨率填写，不匹配会导致连接失败。最大支持 7680×4320。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -240,71 +197,50 @@ struct VNCConnectSheet: View {
                     .foregroundStyle(theme.textSecondary.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(verbatim: "仅支持无密码或 VNCAuth 认证；VNC 密码使用“VNC”用途凭据，SSH 隧道使用“SSH”用途凭据。密码由 Go 内核从 macOS Keychain 读取后注入独立进程，不进入 RPC、argv、环境变量、文件或日志。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textDisabled.color)
-                .fixedSize(horizontal: false, vertical: true)
+            FormTechnicalNote(
+                text: "支持无密码或 VNCAuth 认证；VNC 密码使用“VNC”用途凭据，SSH 隧道使用“SSH”用途凭据。密码由内核从 macOS Keychain 读取，不经过界面、环境变量、文件或日志。",
+                theme: theme
+            )
         }
     }
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
-            Text(verbatim: "VNC 固定经 SSH 隧道；关闭标签会同时停止 helper、SSH 转发并清理临时帧环。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textDisabled.color)
-                .lineLimit(2)
             Spacer(minLength: 0)
             Button {
                 terminal.dismissVNCSheet()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.inputBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.inputBorder.color, lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSubmitting)
+            .keyboardShortcut(.cancelAction)
 
             Button {
                 terminal.confirmVNCConnection(core: core)
             } label: {
-                HStack(spacing: LayoutMetrics.spacingXS) {
-                    if draft.isSubmitting {
+                if draft.isSubmitting {
+                    HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)
+                        Text(verbatim: "连接中…")
+                            .lineLimit(1)
                     }
-                    Text(verbatim: "通过 SSH 隧道连接")
+                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .semibold))
+                    .foregroundStyle(theme.windowBackground.color)
+                    .padding(.horizontal, LayoutMetrics.spacingM)
+                    .frame(height: LayoutMetrics.controlHeight)
+                    .background(theme.focusBorder.color, in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius))
+                    .opacity(0.75)
+                } else {
+                    SheetButtonLabel(title: "通过 SSH 隧道连接", kind: .primary, theme: theme, systemImage: "lock.fill")
                 }
-                .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                .foregroundStyle(theme.buttonForeground.color)
-                .padding(.horizontal, LayoutMetrics.spacingM)
-                .frame(height: LayoutMetrics.controlHeight)
-                .background(
-                    theme.buttonBackground.color,
-                    in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                )
-                .opacity(draft.canSubmit && core.isConnected ? 1 : 0.45)
             }
             .buttonStyle(.plain)
             .disabled(!draft.canSubmit || !core.isConnected)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 60)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -371,24 +307,6 @@ struct VNCConnectSheet: View {
         )
     }
 
-    private func errorBanner(_ error: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-            Text(verbatim: error)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingXS)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            theme.error.color.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-    }
 }
 
 private extension View {

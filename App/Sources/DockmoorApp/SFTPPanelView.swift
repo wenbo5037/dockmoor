@@ -63,7 +63,7 @@ struct SFTPPanelView: View {
                 .lineLimit(1)
 
             if let session = sftp.session {
-                Text(verbatim: session.mode == "mux" ? "ControlMaster" : "独立 ssh")
+                Text(verbatim: session.mode == "mux" ? "复用 SSH 连接" : "独立连接")
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(theme.textSecondary.color)
                     .padding(.horizontal, 6)
@@ -812,7 +812,7 @@ struct SFTPPanelView: View {
             Text(verbatim: "未连接 SFTP")
                 .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
                 .foregroundStyle(theme.textPrimary.color)
-            Text(verbatim: "浏览远端主机目录并上传/下载文件。优先复用已有 SSH ControlMaster；无可用主连接时启动独立 ssh 进程。")
+            Text(verbatim: "浏览远端主机目录并上传/下载文件。首次连接会要求确认主机指纹。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textSecondary.color)
                 .multilineTextAlignment(.center)
@@ -850,7 +850,7 @@ struct SFTPPanelView: View {
             .padding(.top, LayoutMetrics.spacingXS)
             .help("连接 SFTP")
 
-            Text(verbatim: "仅支持密钥 / ssh-agent 认证；首次连接某主机前需先通过 SSH 会话完成主机指纹确认。")
+            Text(verbatim: "支持密钥、ssh-agent 与已保存的 SSH 密码；首次连接会要求确认主机指纹。")
                 .font(.system(size: 11))
                 .foregroundStyle(theme.textSecondary.color.opacity(0.85))
                 .multilineTextAlignment(.center)
@@ -1218,34 +1218,20 @@ struct SFTPConnectSheet: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    connectionSection
-                    noteCard
-                }
-                .padding(LayoutMetrics.spacingM)
-            }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        DockmoorSheet(
+            title: "连接 SFTP",
+            systemImage: "folder.badge.plus",
+            width: 520,
+            height: 460,
+            errorMessage: draft.errorMessage,
+            closeDisabled: draft.isSaving && draft.hostKeyPrompt == nil,
+            onClose: { sftp.cancelDraft() }
+        ) {
+            connectionSection
+            noteCard
+        } footer: {
+            footerContent
         }
-        .frame(width: 520, height: 460)
-        .background(theme.windowBackground.color)
         .overlay {
             if let prompt = draft.hostKeyPrompt {
                 HostKeyPromptView(prompt: prompt) { accept in
@@ -1255,35 +1241,6 @@ struct SFTPConnectSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
-    }
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "folder.badge.plus")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "连接 SFTP")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                sftp.cancelDraft()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
-            .help("关闭")
-            .accessibilityLabel("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     private var connectionSection: some View {
@@ -1381,43 +1338,20 @@ struct SFTPConnectSheet: View {
     }
 
     private var noteCard: some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "lock.shield")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "SFTP 会话由系统 ssh 子进程（-s sftp）承载，协议由内核 pkg/sftp 处理。优先复用已有 SSH ControlMaster；无可用主连接时启动独立 ssh 进程。仅支持密钥 / ssh-agent 认证；首次连接会先弹出主机指纹确认浮层，接受后写入 known_hosts，拒绝或密钥变更则中止连接。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingS)
-        .background(
-            theme.inputBackground.color.opacity(0.6),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                .strokeBorder(theme.panelBorder.color.opacity(0.45), lineWidth: LayoutMetrics.borderWidth)
+        FormTechnicalNote(
+            text: "SFTP 支持密钥、ssh-agent 认证；从主机库填入时还可使用已保存的 SSH 密码。会话优先复用已有 SSH 主连接，否则建立独立连接。首次连接需确认主机指纹，接受后写入 known_hosts；拒绝或密钥变化会中止连接。",
+            theme: theme
         )
     }
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
             Spacer(minLength: 0)
 
             Button {
                 sftp.cancelDraft()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
@@ -1428,27 +1362,13 @@ struct SFTPConnectSheet: View {
                     await sftp.submitDraft()
                 }
             } label: {
-                Text(verbatim: draft.isSaving ? "连接中…" : "连接")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.listSelectionForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.badgeBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.focusBorder.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: draft.isSaving ? "连接中…" : "连接", kind: .primary, theme: theme, systemImage: "link")
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 56)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -1478,23 +1398,6 @@ struct SFTPConnectSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func errorBanner(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-            Text(verbatim: message)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingXS)
-        .background(
-            theme.error.color.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-    }
 }
 
 private extension View {

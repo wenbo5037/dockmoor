@@ -14,66 +14,23 @@ struct TelnetConnectSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    warningCard
-                    targetSection
-                    statusSection
-                    confirmSection
-                }
-                .padding(LayoutMetrics.spacingM)
-            }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        DockmoorSheet(
+            title: "通过 Telnet 连接（明文）",
+            systemImage: "exclamationmark.triangle",
+            width: 540,
+            height: 470,
+            errorMessage: draft.errorMessage,
+            closeDisabled: draft.isSubmitting,
+            onClose: { terminal.dismissTelnetSheet() }
+        ) {
+            warningCard
+            targetSection
+            statusSection
+            confirmSection
+        } footer: {
+            footerContent
         }
-        .frame(width: 540, height: 470)
-        .background(theme.windowBackground.color)
-        .preferredColorScheme(.dark)
         .interactiveDismissDisabled(draft.isSubmitting)
-    }
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.warning.color)
-            Text(verbatim: "通过 Telnet 连接（不安全明文）")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                terminal.dismissTelnetSheet()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.isSubmitting)
-            .help("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     private var warningCard: some View {
@@ -121,9 +78,9 @@ struct TelnetConnectSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text(verbatim: "主机默认 SSH 端口 22 会改用 Telnet 默认端口 23；自定义端口原样沿用。本次会话不会读取或保存 Telnet 密码，如需登录请在终端内手动输入。")
+            Text(verbatim: "默认使用 Telnet 端口 23，自定义端口原样沿用。会话不会读取或保存密码，如需登录请在终端内手动输入。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textDisabled.color)
+                .foregroundStyle(theme.textSecondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -164,66 +121,53 @@ struct TelnetConnectSheet: View {
         .disabled(draft.isChecking || draft.isSubmitting)
     }
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
-            Text(verbatim: "Telnet 开关仅本次内核运行有效，不写入磁盘，重启 App 后自动恢复关闭。")
+            Text(verbatim: "Telnet 开关仅本次运行有效，不写入磁盘。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
-                .lineLimit(2)
+                .lineLimit(1)
             Spacer(minLength: 0)
             Button {
                 terminal.dismissTelnetSheet()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.inputBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.inputBorder.color, lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSubmitting)
+            .keyboardShortcut(.cancelAction)
 
             Button {
                 Task { @MainActor in
                     await terminal.confirmTelnetConnection(core: core)
                 }
             } label: {
-                HStack(spacing: LayoutMetrics.spacingXS) {
-                    if draft.isSubmitting {
+                if draft.isSubmitting {
+                    HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)
+                        Text(verbatim: "连接中…")
+                            .lineLimit(1)
                     }
-                    Text(verbatim: draft.enabledForRun ? "继续连接 Telnet" : "启用 Telnet 并连接")
+                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .semibold))
+                    .foregroundStyle(theme.windowBackground.color)
+                    .padding(.horizontal, LayoutMetrics.spacingM)
+                    .frame(height: LayoutMetrics.controlHeight)
+                    .background(theme.focusBorder.color, in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius))
+                    .opacity(0.75)
+                } else {
+                    SheetButtonLabel(
+                        title: draft.enabledForRun ? "继续连接 Telnet" : "启用 Telnet 并连接",
+                        kind: .primary,
+                        theme: theme
+                    )
                 }
-                .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                .foregroundStyle(theme.buttonForeground.color)
-                .padding(.horizontal, LayoutMetrics.spacingM)
-                .frame(height: LayoutMetrics.controlHeight)
-                .background(
-                    theme.buttonBackground.color,
-                    in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                )
-                .opacity(draft.canSubmit && core.isConnected ? 1 : 0.45)
             }
             .buttonStyle(.plain)
             .disabled(!draft.canSubmit || !core.isConnected)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 60)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     private func infoRow(_ title: String, value: String) -> some View {

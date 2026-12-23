@@ -114,71 +114,27 @@ struct SerialSessionSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    portSection
-                    parametersSection
-                    hintSection
-                }
-                .padding(LayoutMetrics.spacingM)
-            }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        DockmoorSheet(
+            title: "打开串口会话",
+            systemImage: "cable.connector",
+            width: 560,
+            height: 560,
+            errorMessage: draft.errorMessage,
+            closeDisabled: false,
+            onClose: { terminal.dismissSerialSheet() }
+        ) {
+            portSection
+            parametersSection
+            hintSection
+        } footer: {
+            footerContent
         }
-        .frame(width: 560, height: 560)
-        .background(theme.windowBackground.color)
-        .preferredColorScheme(.dark)
         .onAppear {
             draft.errorMessage = nil
             Task { @MainActor in
                 await terminal.refreshSerialPorts(core: core)
             }
         }
-    }
-
-    // MARK: - 头部
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "cable.connector")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "打开串口会话")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                terminal.dismissSerialSheet()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     // MARK: - 端口选择
@@ -354,20 +310,15 @@ struct SerialSessionSheet: View {
     // MARK: - 说明
 
     private var hintSection: some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "info.circle")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-            Text(verbatim: "串口会话复用 SwiftTerm 终端视图：串口输出通过 Data 二进制帧显示，键盘输入通过 Input 二进制帧写入串口；关闭标签或窗格即关闭串口。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        FormTechnicalNote(
+            text: "串口输出直接显示在当前终端标签中；关闭标签或窗格即释放串口设备。",
+            theme: theme
+        )
     }
 
     // MARK: - 底部按钮
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
             if let validation = draft.validationMessage, !draft.trimmedPort.isEmpty || draft.parsedBaudRate == nil {
                 Text(verbatim: validation)
@@ -379,47 +330,21 @@ struct SerialSessionSheet: View {
             Button {
                 terminal.dismissSerialSheet()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.inputBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.inputBorder.color, lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
+            .keyboardShortcut(.cancelAction)
 
             Button {
                 openSerial()
             } label: {
-                Text(verbatim: "打开串口")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                    )
-                    .opacity(draft.canSubmit && core.isConnected ? 1 : 0.45)
+                SheetButtonLabel(title: "打开串口", kind: .primary, theme: theme, systemImage: "cable.connector")
             }
             .buttonStyle(.plain)
             .disabled(!draft.canSubmit || !core.isConnected)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 56)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     private func openSerial() {
@@ -458,24 +383,6 @@ struct SerialSessionSheet: View {
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func errorBanner(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-            Text(verbatim: message)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingXS)
-        .background(
-            theme.error.color.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
     }
 
     private func parityLabel(_ value: String) -> String {

@@ -392,35 +392,21 @@ struct PortForwardEditorSheet: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    connectionSection
-                    forwardSection
-                    noteCard
-                }
-                .padding(LayoutMetrics.spacingM)
-            }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        DockmoorSheet(
+            title: "新增端口转发",
+            systemImage: "arrow.left.arrow.right",
+            width: 560,
+            height: 620,
+            errorMessage: draft.errorMessage,
+            closeDisabled: draft.isSaving && draft.hostKeyPrompt == nil,
+            onClose: { forwards.cancelDraft() }
+        ) {
+            connectionSection
+            forwardSection
+            noteCard
+        } footer: {
+            footerContent
         }
-        .frame(width: 560, height: 620)
-        .background(theme.windowBackground.color)
         .overlay {
             if let prompt = draft.hostKeyPrompt {
                 HostKeyPromptView(prompt: prompt) { accept in
@@ -430,37 +416,6 @@ struct PortForwardEditorSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
-    }
-
-    // MARK: - 头部
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "arrow.left.arrow.right")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "新增端口转发")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                forwards.cancelDraft()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
-            .help("关闭")
-            .accessibilityLabel("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     // MARK: - SSH 连接
@@ -647,45 +602,22 @@ struct PortForwardEditorSheet: View {
     }
 
     private var noteCard: some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "lock.shield")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "优先在已有 SSH ControlMaster 上使用 ssh -O forward；没有可用主连接或申请失败时，自动启动独立 ssh -N 进程。首次连接会先弹出主机指纹确认浮层，接受后写入 known_hosts，拒绝或密钥变更则中止创建。监听地址仅接受 IPv4 / IPv6 字面量，默认 127.0.0.1。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingS)
-        .background(
-            theme.inputBackground.color.opacity(0.6),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                .strokeBorder(theme.panelBorder.color.opacity(0.45), lineWidth: LayoutMetrics.borderWidth)
+        FormTechnicalNote(
+            text: "转发优先复用已有 SSH 主连接，无法复用时建立独立连接。首次连接需确认主机指纹，接受后写入 known_hosts。监听地址仅支持 IPv4 / IPv6 字面量，默认 127.0.0.1。",
+            theme: theme
         )
     }
 
     // MARK: - 底栏
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
             Spacer(minLength: 0)
 
             Button {
                 forwards.cancelDraft()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
@@ -696,27 +628,13 @@ struct PortForwardEditorSheet: View {
                     await forwards.submitDraft()
                 }
             } label: {
-                Text(verbatim: draft.isSaving ? "创建中…" : "创建")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.listSelectionForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.badgeBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.focusBorder.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: draft.isSaving ? "创建中…" : "创建", kind: .primary, theme: theme, systemImage: "plus")
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 56)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - 通用组件
@@ -748,23 +666,6 @@ struct PortForwardEditorSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func errorBanner(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-            Text(verbatim: message)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingXS)
-        .background(
-            theme.error.color.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-    }
 }
 
 private extension View {

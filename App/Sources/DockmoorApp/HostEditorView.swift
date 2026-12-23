@@ -13,74 +13,29 @@ struct HostEditorSheet: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
-                    basicSection
-                    protocolSection
-                    credentialSection
-                    groupSection
-                    tagsSection
-                    notesSection
-                }
-                .padding(LayoutMetrics.spacingM)
-            }
-
-            if let error = draft.errorMessage {
-                errorBanner(error)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .padding(.bottom, LayoutMetrics.spacingXS)
-            }
-
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.55))
-                .frame(height: LayoutMetrics.structureLineWidth)
-
-            footer
+        DockmoorSheet(
+            title: draft.title,
+            systemImage: draft.isEditing ? "pencil" : "plus.circle",
+            width: 560,
+            height: 690,
+            errorMessage: draft.errorMessage,
+            closeDisabled: draft.isSaving,
+            onClose: { hosts.cancelEditor() }
+        ) {
+            basicSection
+            protocolSection
+            credentialSection
+            groupSection
+            tagsSection
+            notesSection
+        } footer: {
+            footerContent
         }
-        .frame(width: 560, height: 690)
-        .background(theme.windowBackground.color)
-        .preferredColorScheme(.dark)
         .onAppear {
             Task { @MainActor in
                 await hosts.loadCredentialStatus(draft: draft, core: core)
             }
         }
-    }
-
-    // MARK: - 头部
-
-    private var header: some View {
-        HStack(spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: draft.isEditing ? "pencil" : "plus.circle")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle))
-                .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: draft.title)
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
-                .foregroundStyle(theme.textPrimary.color)
-            Spacer(minLength: 0)
-            Button {
-                hosts.cancelEditor()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.isSaving)
-            .help("关闭")
-        }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color)
     }
 
     // MARK: - 基本字段
@@ -148,9 +103,29 @@ struct HostEditorSheet: View {
     // MARK: - 多协议配置（RDP / VNC）
 
     private var protocolSection: some View {
-        VStack(alignment: .leading, spacing: LayoutMetrics.spacingS) {
-            sectionTitle("协议配置（RDP / VNC）")
+        DisclosureGroup(
+            isExpanded: Binding(
+                get: { draft.showsProtocolOptions },
+                set: { draft.showsProtocolOptions = $0 }
+            )
+        ) {
+            VStack(alignment: .leading, spacing: LayoutMetrics.spacingS) {
+                protocolFields
+            }
+            .padding(.top, LayoutMetrics.spacingXS)
+        } label: {
+            HStack(spacing: LayoutMetrics.spacingXS) {
+                sectionTitle("协议配置（RDP / VNC）")
+                Text(verbatim: "可选，按需展开")
+                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                    .foregroundStyle(theme.textDisabled.color)
+            }
+        }
+        .tint(theme.textSecondary.color)
+    }
 
+    @ViewBuilder
+    private var protocolFields: some View {
             HStack(alignment: .top, spacing: LayoutMetrics.spacingS) {
                 field("RDP 端口", required: false) {
                     TextField(
@@ -228,7 +203,6 @@ struct HostEditorSheet: View {
             Text(verbatim: "SSH 端口/用户名用于终端、SFTP、端口转发与 VNC 的 SSH 隧道；VNC 远端目标为 SSH 主机侧可达地址。密码仍在下方按 SSH / RDP / VNC 用途分别保存。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
-        }
     }
 
     // MARK: - SSH 密码（Keychain）
@@ -324,9 +298,10 @@ struct HostEditorSheet: View {
                     .foregroundStyle(theme.error.color)
             }
 
-            Text(verbatim: "SSH / RDP / VNC 分别使用独立的 Keychain 凭据账户，互不共用；VNC 会话的 SSH 隧道使用 SSH 凭据。密码仅单向写入 macOS Keychain，不保存到主机库、JSON 或日志；SSH 经 fd 3 askpass 管道使用，RDP/VNC 由内核读取后注入独立 helper，界面不会读回或显示已保存密码。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textDisabled.color)
+            FormTechnicalNote(
+                text: "SSH / RDP / VNC 分别使用独立的 macOS Keychain 凭据账户，互不共用；VNC 会话的 SSH 隧道使用 SSH 凭据。密码仅单向写入 Keychain，不保存到主机库、JSON 或日志，界面不会读回或显示已保存密码。",
+                theme: theme
+            )
         }
     }
 
@@ -544,25 +519,13 @@ struct HostEditorSheet: View {
 
     // MARK: - 底部
 
-    private var footer: some View {
+    private var footerContent: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
             if draft.isEditing {
                 Button {
                     hosts.deleteEditingHost(core: core)
                 } label: {
-                    Text(verbatim: "删除主机")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                        .foregroundStyle(theme.error.color)
-                        .padding(.horizontal, LayoutMetrics.spacingS)
-                        .frame(height: LayoutMetrics.controlHeight)
-                        .background(
-                            theme.error.color.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                                .strokeBorder(theme.error.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                        )
+                    SheetButtonLabel(title: "删除主机", kind: .destructive, theme: theme, systemImage: "trash")
                 }
                 .buttonStyle(.plain)
                 .disabled(draft.isSaving)
@@ -573,15 +536,7 @@ struct HostEditorSheet: View {
             Button {
                 hosts.cancelEditor()
             } label: {
-                Text(verbatim: "取消")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
+                SheetButtonLabel(title: "取消", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving)
@@ -592,27 +547,13 @@ struct HostEditorSheet: View {
                     await hosts.saveEditor(core: core)
                 }
             } label: {
-                Text(verbatim: draft.isSaving ? "保存中…" : "保存")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.listSelectionForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(height: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.badgeBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.focusBorder.color.opacity(0.55), lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: draft.isSaving ? "保存中…" : "保存", kind: .primary, theme: theme)
             }
             .buttonStyle(.plain)
             .disabled(draft.isSaving)
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, LayoutMetrics.spacingM)
-        .frame(height: 56)
-        .background(theme.panelBackground.color)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - 小组件
@@ -644,23 +585,6 @@ struct HostEditorSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func errorBanner(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: LayoutMetrics.spacingXS) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-            Text(verbatim: message)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.error.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(LayoutMetrics.spacingXS)
-        .background(
-            theme.error.color.opacity(0.12),
-            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-        )
-    }
 }
 
 private extension View {

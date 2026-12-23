@@ -163,19 +163,7 @@ struct RDPCertificatePromptView: View {
             Button {
                 onDecision(false)
             } label: {
-                Text(verbatim: "拒绝")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(minWidth: 72, minHeight: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.inputBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.error.color.opacity(0.65), lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: "拒绝", kind: .secondary, theme: theme)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: "拒绝服务器证书"))
@@ -183,19 +171,7 @@ struct RDPCertificatePromptView: View {
             Button {
                 onDecision(true)
             } label: {
-                Text(verbatim: prompt.acceptTitle)
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingM)
-                    .frame(minWidth: 110, minHeight: LayoutMetrics.controlHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                            .strokeBorder(theme.focusBorder.color.opacity(0.8), lineWidth: LayoutMetrics.borderWidth)
-                    )
+                SheetButtonLabel(title: prompt.acceptTitle, kind: .primary, theme: theme, systemImage: "checkmark")
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: prompt.acceptTitle))

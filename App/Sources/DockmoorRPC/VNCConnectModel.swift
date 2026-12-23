@@ -171,7 +171,7 @@ public final class VNCConnectDraft {
         let slotBytes = UInt64(width) * UInt64(height) * 4
         let total = Self.ringHeaderBytes + Self.ringSlots * slotBytes
         if total > Self.maxRingBytes {
-            return "画面尺寸过大：\(width)×\(height) 超出 VNC 三缓冲帧环上限（512 MiB）。"
+            return "画面尺寸过大：\(width)×\(height) 超出最大支持范围。"
         }
         return nil
     }
@@ -198,7 +198,7 @@ public final class VNCConnectDraft {
             return "无法读取 Keychain 凭据状态：\(credentialError)（仍可尝试无密码连接）"
         }
         if credentialConfigured {
-            return "已保存该主机的 Keychain 密码；连接时会作为 VNC 密码经 fd 3 注入独立 helper，不经过 RPC、argv、环境变量、文件或日志。"
+            return "已保存该主机的 VNC 密码；连接时由 macOS Keychain 读取，不经过界面、环境变量、文件或日志。"
         }
         return "该主机未保存密码；连接时将尝试无密码 VNC 认证，若远端要求 VNCAuth 请先在主机编辑中保存密码。"
     }

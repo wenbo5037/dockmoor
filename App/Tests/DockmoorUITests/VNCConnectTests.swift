@@ -151,7 +151,9 @@ struct VNCConnectTests {
         #expect(draft.credentialStatusText.contains("正在检查"))
         draft.isCheckingCredential = false
         draft.credentialConfigured = true
-        #expect(draft.credentialStatusText.contains("fd 3"))
+        #expect(draft.credentialStatusText.contains("Keychain"))
+        #expect(!draft.credentialStatusText.contains("fd 3"))
+        #expect(!draft.credentialStatusText.contains("helper"))
         draft.credentialConfigured = false
         draft.credentialError = "denied"
         #expect(draft.credentialStatusText.contains("denied"))
