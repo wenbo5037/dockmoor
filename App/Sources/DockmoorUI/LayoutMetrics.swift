@@ -31,7 +31,9 @@ public enum LayoutMetrics {
 
     // MARK: 右侧面板
 
-    public static let rightPanelDefaultWidth: CGFloat = 280
+    public static let rightPanelDefaultWidth: CGFloat = 340
+    public static let rightPanelMinWidth: CGFloat = 300
+    public static let rightPanelMaxWidth: CGFloat = 520
 
     // MARK: 列表与输入
 

@@ -24,11 +24,37 @@ enum RightPanelMode: String, CaseIterable, Identifiable {
     }
 }
 
+/// SFTP 面板内的内容分区：目录 / 传输队列 / 历史。
+enum SFTPPanelSection: String, CaseIterable, Identifiable {
+    case directory
+    case transfers
+    case history
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .directory: return "目录"
+        case .transfers: return "传输"
+        case .history: return "历史"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .directory: return "folder"
+        case .transfers: return "arrow.up.arrow.down"
+        case .history: return "clock.arrow.circlepath"
+        }
+    }
+}
+
 /// 右侧面板页签状态（纯 UI 状态，不持久化）。
 @MainActor
 @Observable
 final class RightPanelState {
     var mode: RightPanelMode = .forwards
+    var sftpSection: SFTPPanelSection = .directory
 }
 
 /// 右侧面板容器：顶部页签切换端口转发与 SFTP 文件浏览。

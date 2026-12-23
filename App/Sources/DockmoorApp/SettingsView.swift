@@ -786,6 +786,18 @@ struct SettingsView: View {
             }
 
             settingRow(
+                title: "右侧面板宽度",
+                description: "右侧面板（端口转发 / 文件）宽度，范围 300–520 pt，默认 340；与拖动面板分隔条双向同步并持久化。"
+            ) {
+                sliderControl(
+                    appearanceBinding(\.rightPanelWidth),
+                    range: SettingsLimits.rightPanelWidth,
+                    step: 4,
+                    label: "\(Int(appearance.rightPanelWidth.rounded())) pt"
+                )
+            }
+
+            settingRow(
                 title: "标签栏密度",
                 description: "调整标签左右内边距与标签间距，仍受最小间距基线约束；默认标准。"
             ) {

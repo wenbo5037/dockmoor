@@ -138,6 +138,9 @@ private struct DockmoorWorkspaceView: View {
         .onChange(of: settings.settings.appearance.sidebarWidth) { _, newWidth in
             layout.setSidebarWidth(CGFloat(newWidth))
         }
+        .onChange(of: settings.settings.appearance.rightPanelWidth) { _, newWidth in
+            layout.setRightPanelWidth(CGFloat(newWidth))
+        }
     }
 
     private var connectionPickerBinding: Binding<RPCHost?> {
@@ -347,6 +350,25 @@ private struct DockmoorWorkspaceView: View {
             .frame(width: LayoutMetrics.resizeHandleHitWidth)
             .frame(maxHeight: .infinity)
             .offset(x: layout.sidebarWidth - LayoutMetrics.resizeHandleHitWidth / 2)
+        }
+        .overlay(alignment: .topTrailing) {
+            if layout.isRightPanelVisible {
+                // 右侧面板分隔条：向左拖动增大面板宽度，向右拖动收窄。
+                StructureResizeHandle(
+                    color: theme.panelBorder,
+                    onDrag: { deltaX in
+                        layout.resizeRightPanel(by: deltaX)
+                    },
+                    onEnd: {
+                        settings.updateAppearance { appearance in
+                            appearance.rightPanelWidth = Double(layout.rightPanelWidth)
+                        }
+                    }
+                )
+                .frame(width: LayoutMetrics.resizeHandleHitWidth)
+                .frame(maxHeight: .infinity)
+                .offset(x: -layout.rightPanelWidth + LayoutMetrics.resizeHandleHitWidth / 2)
+            }
         }
     }
 

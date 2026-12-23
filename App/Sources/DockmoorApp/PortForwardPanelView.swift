@@ -36,6 +36,17 @@ struct PortForwardPanelView: View {
     // MARK: - 头部
 
     private var header: some View {
+        VStack(spacing: 0) {
+            titleRow
+            Rectangle()
+                .fill(theme.panelBorder.color.opacity(0.35))
+                .frame(height: LayoutMetrics.structureLineWidth)
+            actionToolbar
+        }
+        .background(theme.titleBarBackground.color.opacity(0.45))
+    }
+
+    private var titleRow: some View {
         HStack(spacing: LayoutMetrics.spacingXS) {
             Text(verbatim: "端口转发")
                 .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .medium))
@@ -56,22 +67,6 @@ struct PortForwardPanelView: View {
             }
 
             Spacer(minLength: 0)
-
-            Button {
-                Task { @MainActor in
-                    await forwards.refresh()
-                }
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(forwards.isLoading)
-            .help("刷新端口转发状态")
-            .accessibilityLabel("刷新端口转发状态")
 
             Button {
                 openDraft()
@@ -99,8 +94,44 @@ struct PortForwardPanelView: View {
             .accessibilityLabel("新增端口转发")
         }
         .padding(.horizontal, LayoutMetrics.panelInset)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color.opacity(0.45))
+        .frame(height: 38)
+    }
+
+    private var actionToolbar: some View {
+        HStack(spacing: 6) {
+            Button {
+                Task { @MainActor in
+                    await forwards.refresh()
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11, weight: .medium))
+                    Text(verbatim: "刷新状态")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .foregroundStyle(forwards.isLoading ? theme.textDisabled.color : theme.textSecondary.color)
+                .padding(.horizontal, 6)
+                .frame(height: 24)
+                .background(theme.badgeBackground.color.opacity(0.65), in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(forwards.isLoading)
+            .help("刷新端口转发状态")
+            .accessibilityLabel("刷新端口转发状态")
+
+            Spacer(minLength: 0)
+
+            if !forwards.forwardings.isEmpty {
+                Text(verbatim: "SSH 端口转发")
+                    .font(.system(size: 10))
+                    .foregroundStyle(theme.textSecondary.color.opacity(0.85))
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, LayoutMetrics.panelInset)
+        .frame(height: 34)
     }
 
     private func openDraft() {

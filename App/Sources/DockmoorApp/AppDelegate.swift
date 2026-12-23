@@ -36,7 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.settings = store
         self.themeCatalog = ThemeCatalog(fileURL: CorePaths.themesURL)
         self.settingsUI = SettingsUIState()
-        self.layout = WorkspaceLayout(sidebarWidth: CGFloat(store.settings.appearance.sidebarWidth))
+        self.layout = WorkspaceLayout(
+            sidebarWidth: CGFloat(store.settings.appearance.sidebarWidth),
+            rightPanelWidth: CGFloat(store.settings.appearance.rightPanelWidth)
+        )
         super.init()
     }
 

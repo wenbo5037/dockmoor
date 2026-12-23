@@ -36,6 +36,8 @@ struct SettingsTests {
         #expect(settings.appearance.terminalPadding == 12)
         #expect(settings.appearance.backgroundOpacity == 1.0)
         #expect(settings.appearance.sidebarWidth == 260)
+        #expect(settings.appearance.rightPanelWidth == 340)
+        #expect(SettingsLimits.rightPanelWidth == 300...520)
         #expect(settings.appearance.tabBarDensity == .standard)
         #expect(settings.terminal.scrollbackLines == 10_000)
         #expect(settings.terminal.bellEnabled)
@@ -60,6 +62,7 @@ struct SettingsTests {
                 terminalPadding: 16,
                 backgroundOpacity: 0.75,
                 sidebarWidth: 300,
+                rightPanelWidth: 420,
                 tabBarDensity: .compact
             ),
             terminal: TerminalSettings(
@@ -93,6 +96,7 @@ struct SettingsTests {
         #expect(decoded.appearance.terminalCursorStyle == .block)
         #expect(decoded.appearance.tabBarDensity == .standard)
         #expect(decoded.appearance.terminalPadding == 12)
+        #expect(decoded.appearance.rightPanelWidth == 340)
         #expect(decoded.terminal.scrollbackLines == 20_000)
         #expect(decoded.terminal.bellEnabled)
         #expect(decoded.terminal.copyClearsSelection)
@@ -108,6 +112,7 @@ struct SettingsTests {
         appearance.terminalPadding = 100
         appearance.backgroundOpacity = 0
         appearance.sidebarWidth = 9999
+        appearance.rightPanelWidth = 9999
         appearance.themeName = "   "
         appearance.terminalChineseFallbackFont = "  "
         let high = appearance.normalized()
@@ -117,6 +122,7 @@ struct SettingsTests {
         #expect(high.terminalPadding == 24)
         #expect(high.backgroundOpacity == 0.2)
         #expect(high.sidebarWidth == 340)
+        #expect(high.rightPanelWidth == 520)
         #expect(high.themeName == "Dockmoor Aurora")
         #expect(high.terminalChineseFallbackFont == "PingFang SC")
 
@@ -127,6 +133,7 @@ struct SettingsTests {
         low.terminalPadding = 0
         low.backgroundOpacity = 9
         low.sidebarWidth = 50
+        low.rightPanelWidth = 50
         let lowNormalized = low.normalized()
         #expect(lowNormalized.terminalFontSize == 10)
         #expect(lowNormalized.terminalLineHeight == 2.2)
@@ -134,13 +141,16 @@ struct SettingsTests {
         #expect(lowNormalized.terminalPadding == 4)
         #expect(lowNormalized.backgroundOpacity == 1.0)
         #expect(lowNormalized.sidebarWidth == 220)
+        #expect(lowNormalized.rightPanelWidth == 300)
 
         var nonFinite = AppearanceSettings()
         nonFinite.terminalFontSize = .nan
         nonFinite.backgroundOpacity = .infinity
+        nonFinite.rightPanelWidth = .nan
         let fallback = nonFinite.normalized()
         #expect(fallback.terminalFontSize == 14)
         #expect(fallback.backgroundOpacity == 1.0)
+        #expect(fallback.rightPanelWidth == 340)
 
         #expect(TerminalSettings(scrollbackLines: 1).normalized().scrollbackLines == 100)
         #expect(TerminalSettings(scrollbackLines: 999_999).normalized().scrollbackLines == 100_000)
@@ -189,6 +199,7 @@ struct SettingsTests {
             appearance.terminalPadding = 20
             appearance.backgroundOpacity = 0.8
             appearance.sidebarWidth = 320
+            appearance.rightPanelWidth = 420
             appearance.tabBarDensity = .relaxed
         }
         store.updateTerminal { terminal in
@@ -206,6 +217,7 @@ struct SettingsTests {
         #expect(reloaded.settings == store.settings)
         #expect(reloaded.settings.appearance.terminalFontSize == 20)
         #expect(reloaded.settings.appearance.sidebarWidth == 320)
+        #expect(reloaded.settings.appearance.rightPanelWidth == 420)
         #expect(reloaded.settings.appearance.terminalChineseFallbackFont == "Songti SC")
         #expect(reloaded.settings.appearance.terminalLetterSpacing == 0.6)
         #expect(reloaded.settings.appearance.terminalLineHeight == 1.5)
@@ -226,12 +238,14 @@ struct SettingsTests {
         store.updateAppearance {
             $0.terminalFontSize = 999
             $0.sidebarWidth = 50
+            $0.rightPanelWidth = 50
             $0.backgroundOpacity = -1
         }
         store.updateTerminal { $0.scrollbackLines = 1_000_000 }
 
         #expect(store.settings.appearance.terminalFontSize == 24)
         #expect(store.settings.appearance.sidebarWidth == 220)
+        #expect(store.settings.appearance.rightPanelWidth == 300)
         #expect(store.settings.appearance.backgroundOpacity == 0.2)
         #expect(store.settings.terminal.scrollbackLines == 100_000)
 
@@ -239,6 +253,7 @@ struct SettingsTests {
         let onDisk = try JSONDecoder().decode(DockmoorSettings.self, from: data)
         #expect(onDisk.appearance.terminalFontSize == 24)
         #expect(onDisk.appearance.sidebarWidth == 220)
+        #expect(onDisk.appearance.rightPanelWidth == 300)
         #expect(onDisk.terminal.scrollbackLines == 100_000)
 
         let names = try FileManager.default.contentsOfDirectory(atPath: root.path)
@@ -284,7 +299,8 @@ struct SettingsTests {
             "terminalLetterSpacing": -9,
             "terminalPadding": 0,
             "backgroundOpacity": 5,
-            "sidebarWidth": 1000
+            "sidebarWidth": 1000,
+            "rightPanelWidth": 1000
           },
           "terminal": { "scrollbackLines": 9999999 }
         }
@@ -299,6 +315,7 @@ struct SettingsTests {
         #expect(store.settings.appearance.terminalPadding == 4)
         #expect(store.settings.appearance.backgroundOpacity == 1.0)
         #expect(store.settings.appearance.sidebarWidth == 340)
+        #expect(store.settings.appearance.rightPanelWidth == 520)
         #expect(store.settings.terminal.scrollbackLines == 100_000)
         #expect(store.settings.terminal.bellEnabled)
         #expect(store.settings.appearance.themeName == "Dockmoor Aurora")
@@ -323,6 +340,7 @@ struct SettingsTests {
             appearance.terminalPadding = 20
             appearance.backgroundOpacity = 0.5
             appearance.sidebarWidth = 320
+            appearance.rightPanelWidth = 420
             appearance.tabBarDensity = .relaxed
         }
         store.updateTerminal { terminal in

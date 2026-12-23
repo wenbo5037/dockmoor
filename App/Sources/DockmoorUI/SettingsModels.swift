@@ -33,6 +33,7 @@ public enum SettingsLimits {
     /// 背景透明度（1 = 不透明）。
     public static let backgroundOpacity: ClosedRange<Double> = 0.2...1.0
     public static let sidebarWidth: ClosedRange<Double> = Double(LayoutMetrics.sidebarMinWidth)...Double(LayoutMetrics.sidebarMaxWidth)
+    public static let rightPanelWidth: ClosedRange<Double> = Double(LayoutMetrics.rightPanelMinWidth)...Double(LayoutMetrics.rightPanelMaxWidth)
 
     public static let scrollbackLines: ClosedRange<Int> = 100...100_000
     public static let scrollbackDefault = 10_000
@@ -151,6 +152,8 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
     public var backgroundOpacity: Double
     /// 侧边栏宽度，范围 220–340，默认 260。
     public var sidebarWidth: Double
+    /// 右侧面板宽度，范围 300–520，默认 340。
+    public var rightPanelWidth: Double
     /// 标签栏密度，默认标准。
     public var tabBarDensity: TabBarDensity
 
@@ -175,6 +178,7 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
         terminalPadding: Double = 12,
         backgroundOpacity: Double = 1.0,
         sidebarWidth: Double = Double(LayoutMetrics.sidebarDefaultWidth),
+        rightPanelWidth: Double = Double(LayoutMetrics.rightPanelDefaultWidth),
         tabBarDensity: TabBarDensity = .standard
     ) {
         self.themeName = themeName
@@ -189,6 +193,7 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
         self.terminalPadding = terminalPadding
         self.backgroundOpacity = backgroundOpacity
         self.sidebarWidth = sidebarWidth
+        self.rightPanelWidth = rightPanelWidth
         self.tabBarDensity = tabBarDensity
     }
 
@@ -207,6 +212,7 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
         case terminalPadding
         case backgroundOpacity
         case sidebarWidth
+        case rightPanelWidth
         case tabBarDensity
     }
 
@@ -231,6 +237,7 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
             terminalPadding: try container.decodeIfPresent(Double.self, forKey: .terminalPadding) ?? defaults.terminalPadding,
             backgroundOpacity: try container.decodeIfPresent(Double.self, forKey: .backgroundOpacity) ?? defaults.backgroundOpacity,
             sidebarWidth: try container.decodeIfPresent(Double.self, forKey: .sidebarWidth) ?? defaults.sidebarWidth,
+            rightPanelWidth: try container.decodeIfPresent(Double.self, forKey: .rightPanelWidth) ?? defaults.rightPanelWidth,
             tabBarDensity: try container.decodeIfPresent(String.self, forKey: .tabBarDensity)
                 .flatMap(TabBarDensity.init(rawValue:)) ?? defaults.tabBarDensity
         )
@@ -276,6 +283,11 @@ public struct AppearanceSettings: Codable, Equatable, Sendable {
             result.sidebarWidth,
             to: SettingsLimits.sidebarWidth,
             fallback: defaults.sidebarWidth
+        )
+        result.rightPanelWidth = clampDouble(
+            result.rightPanelWidth,
+            to: SettingsLimits.rightPanelWidth,
+            fallback: defaults.rightPanelWidth
         )
         return result
     }

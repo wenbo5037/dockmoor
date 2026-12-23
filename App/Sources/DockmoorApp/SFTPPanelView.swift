@@ -7,6 +7,8 @@ import SwiftUI
 struct SFTPPanelView: View {
     @Environment(SFTPController.self) private var sftp
     @Environment(TerminalSessionController.self) private var terminal
+    @Environment(RightPanelState.self) private var panel
+    @Environment(WorkspaceLayout.self) private var layout
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -41,6 +43,19 @@ struct SFTPPanelView: View {
     // MARK: - 头部
 
     private var header: some View {
+        VStack(spacing: 0) {
+            titleRow
+            if sftp.session != nil {
+                Rectangle()
+                    .fill(theme.panelBorder.color.opacity(0.35))
+                    .frame(height: LayoutMetrics.structureLineWidth)
+                actionToolbar
+            }
+        }
+        .background(theme.titleBarBackground.color.opacity(0.45))
+    }
+
+    private var titleRow: some View {
         HStack(spacing: LayoutMetrics.spacingXS) {
             Text(verbatim: "文件")
                 .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .medium))
@@ -55,99 +70,11 @@ struct SFTPPanelView: View {
                     .frame(height: 20)
                     .background(theme.badgeBackground.color, in: Capsule())
                     .help(session.mode == "mux" ? "复用已有 SSH ControlMaster" : "独立 ssh 进程 · PID \(session.pid)")
-
-                Button {
-                    sftp.resumeEnabled.toggle()
-                } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(verbatim: "续传")
-                            .font(.system(size: 10, weight: .medium))
-                    }
-                    .foregroundStyle(sftp.resumeEnabled ? theme.focusBorder.color : theme.textSecondary.color)
-                    .padding(.horizontal, 6)
-                    .frame(height: 20)
-                    .background(theme.badgeBackground.color, in: Capsule())
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(
-                                sftp.resumeEnabled ? theme.focusBorder.color.opacity(0.7) : theme.panelBorder.color.opacity(0.45),
-                                lineWidth: LayoutMetrics.borderWidth
-                            )
-                    )
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .help(sftp.resumeEnabled ? "断点续传已开启：单文件取消或失败后保留临时文件，重试时继续传输" : "开启单文件断点续传")
-                .accessibilityLabel("断点续传")
-                .accessibilityValue(sftp.resumeEnabled ? "已开启" : "已关闭")
             }
 
             Spacer(minLength: 0)
 
             if sftp.session != nil {
-                Button {
-                    promptCreateFolder()
-                } label: {
-                    Image(systemName: "folder.badge.plus")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                        .foregroundStyle(theme.textSecondary.color)
-                        .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!sftp.isConnected || sftp.isMutating)
-                .help("在当前目录新建文件夹")
-                .accessibilityLabel("新建文件夹")
-
-                Menu {
-                    Button {
-                        chooseUploadFile()
-                    } label: {
-                        Label("上传文件…", systemImage: "doc")
-                    }
-                    Button {
-                        chooseUploadDirectory()
-                    } label: {
-                        Label("上传文件夹…", systemImage: "folder")
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.circle")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                        .foregroundStyle(theme.textSecondary.color)
-                        .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                        .contentShape(Rectangle())
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .disabled(!sftp.isConnected || sftp.isMutating)
-                .help("上传本地文件或文件夹到当前目录")
-                .accessibilityLabel("上传")
-
-                Button {
-                    Task { @MainActor in
-                        await sftp.refresh()
-                    }
-                } label: {
-                    if sftp.isLoading {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    } else {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                            .foregroundStyle(theme.textSecondary.color)
-                            .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                            .contentShape(Rectangle())
-                    }
-                }
-                .buttonStyle(.plain)
-                .disabled(sftp.isLoading)
-                .help("刷新当前目录")
-                .accessibilityLabel("刷新当前目录")
-
                 Button {
                     Task { @MainActor in
                         await sftp.disconnect()
@@ -202,11 +129,188 @@ struct SFTPPanelView: View {
             }
         }
         .padding(.horizontal, LayoutMetrics.panelInset)
-        .frame(height: 44)
-        .background(theme.titleBarBackground.color.opacity(0.45))
+        .frame(height: 38)
+    }
+
+    /// 面板宽度低于默认值时折叠次要操作到“…”菜单，避免窄面板挤压。
+    private var isCompactToolbar: Bool {
+        layout.rightPanelWidth < LayoutMetrics.rightPanelDefaultWidth
+    }
+
+    @ViewBuilder
+    private var actionToolbar: some View {
+        if isCompactToolbar {
+            HStack(spacing: 2) {
+                newFolderButton
+                Menu {
+                    Button {
+                        promptCreateFolder()
+                    } label: {
+                        Label("新建文件夹…", systemImage: "folder.badge.plus")
+                    }
+                    .disabled(!sftp.isConnected || sftp.isMutating)
+                    Divider()
+                    Button {
+                        chooseUploadFile()
+                    } label: {
+                        Label("上传文件…", systemImage: "doc")
+                    }
+                    .disabled(!sftp.isConnected || sftp.isMutating)
+                    Button {
+                        chooseUploadDirectory()
+                    } label: {
+                        Label("上传文件夹…", systemImage: "folder")
+                    }
+                    .disabled(!sftp.isConnected || sftp.isMutating)
+                    Divider()
+                    Button {
+                        refreshAction()
+                    } label: {
+                        Label("刷新目录", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(sftp.isLoading)
+                    Divider()
+                    Button {
+                        sftp.resumeEnabled.toggle()
+                    } label: {
+                        Label(
+                            sftp.resumeEnabled ? "关闭断点续传" : "开启断点续传",
+                            systemImage: "arrow.triangle.2.circlepath"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
+                        .foregroundStyle(theme.textSecondary.color)
+                        .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("更多文件操作")
+                .accessibilityLabel("更多文件操作")
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, LayoutMetrics.panelInset)
+            .frame(height: 34)
+        } else {
+            HStack(spacing: 4) {
+                resumeButton
+                newFolderButton
+                uploadMenu
+                refreshButton
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, LayoutMetrics.panelInset)
+            .frame(height: 34)
+        }
+    }
+
+    private var resumeButton: some View {
+        Button {
+            sftp.resumeEnabled.toggle()
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 10, weight: .semibold))
+                Text(verbatim: "续传")
+                    .font(.system(size: 10, weight: .medium))
+            }
+            .foregroundStyle(sftp.resumeEnabled ? theme.focusBorder.color : theme.textSecondary.color)
+            .padding(.horizontal, 6)
+            .frame(height: 20)
+            .background(theme.badgeBackground.color, in: Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(
+                        sftp.resumeEnabled
+                            ? theme.focusBorder.color.opacity(0.7)
+                            : theme.panelBorder.color.opacity(0.45),
+                        lineWidth: LayoutMetrics.borderWidth
+                    )
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(sftp.resumeEnabled ? "断点续传已开启：单文件取消或失败后保留临时文件，重试时继续传输" : "开启单文件断点续传")
+        .accessibilityLabel("断点续传")
+        .accessibilityValue(sftp.resumeEnabled ? "已开启" : "已关闭")
+    }
+
+    private var newFolderButton: some View {
+        Button {
+            promptCreateFolder()
+        } label: {
+            Image(systemName: "folder.badge.plus")
+                .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
+                .foregroundStyle(theme.textSecondary.color)
+                .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!sftp.isConnected || sftp.isMutating)
+        .help("在当前目录新建文件夹")
+        .accessibilityLabel("新建文件夹")
+    }
+
+    private var uploadMenu: some View {
+        Menu {
+            Button {
+                chooseUploadFile()
+            } label: {
+                Label("上传文件…", systemImage: "doc")
+            }
+            Button {
+                chooseUploadDirectory()
+            } label: {
+                Label("上传文件夹…", systemImage: "folder")
+            }
+        } label: {
+            Image(systemName: "arrow.up.circle")
+                .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
+                .foregroundStyle(theme.textSecondary.color)
+                .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(!sftp.isConnected || sftp.isMutating)
+        .help("上传本地文件或文件夹到当前目录")
+        .accessibilityLabel("上传")
+    }
+
+    private var refreshButton: some View {
+        Button {
+            refreshAction()
+        } label: {
+            if sftp.isLoading {
+                ProgressView()
+                    .controlSize(.mini)
+                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
+            } else {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
+                    .foregroundStyle(theme.textSecondary.color)
+                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(sftp.isLoading)
+        .help("刷新当前目录")
+        .accessibilityLabel("刷新当前目录")
+    }
+
+    private func refreshAction() {
+        Task { @MainActor in
+            await sftp.refresh()
+        }
     }
 
     private func openDraft() {
+        panel.sftpSection = .directory
         let prefill = activeHost.map {
             SFTPPrefill(target: $0.hostname, user: $0.username, port: $0.port, hostID: $0.id)
         }
@@ -440,17 +544,80 @@ struct SFTPPanelView: View {
     private func sessionContent(_ session: RPCSFTPInfo) -> some View {
         VStack(spacing: 0) {
             connectionSummary(session)
-            pathBar
+            sectionTabs
             Rectangle()
                 .fill(theme.panelBorder.color.opacity(0.45))
                 .frame(height: LayoutMetrics.structureLineWidth)
 
+            switch panel.sftpSection {
+            case .directory:
+                directoryContent
+            case .transfers:
+                transferQueueContent
+            case .history:
+                transferHistoryContent
+            }
+        }
+    }
+
+    private var sectionTabs: some View {
+        HStack(spacing: 0) {
+            ForEach(SFTPPanelSection.allCases) { section in
+                let selected = panel.sftpSection == section
+                Button {
+                    panel.sftpSection = section
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: section.systemImage)
+                            .font(.system(size: 10, weight: .medium))
+                        Text(verbatim: section.title)
+                            .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: selected ? .semibold : .regular))
+                        if let count = sectionCount(section), count > 0 {
+                            Text(verbatim: "\(count)")
+                                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                .padding(.horizontal, 4)
+                                .frame(height: 15)
+                                .background(theme.badgeBackground.color, in: Capsule())
+                        }
+                    }
+                    .foregroundStyle(selected ? theme.focusBorder.color : theme.textSecondary.color)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 30)
+                    .overlay(alignment: .bottom) {
+                        if selected {
+                            Rectangle()
+                                .fill(theme.focusBorder.color)
+                                .frame(height: 2)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("查看 SFTP \(section.title)")
+                .accessibilityLabel(section.title)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+        }
+        .padding(.horizontal, 6)
+        .background(theme.panelBackground.color)
+    }
+
+    private func sectionCount(_ section: SFTPPanelSection) -> Int? {
+        switch section {
+        case .directory:
+            return sftp.listing?.entries.count
+        case .transfers:
+            return sftp.transfers.filter { !$0.restored }.count
+        case .history:
+            return sftp.transfers.filter(\.restored).count
+        }
+    }
+
+    private var directoryContent: some View {
+        VStack(spacing: 0) {
+            pathBar
             ScrollView {
                 VStack(alignment: .leading, spacing: LayoutMetrics.spacingXS) {
-                    if !sftp.transfers.isEmpty {
-                        SFTPTransferSectionView()
-                    }
-
                     if let error = sftp.errorMessage {
                         errorBanner(error)
                     }
@@ -511,6 +678,74 @@ struct SFTPPanelView: View {
         }
     }
 
+    private var transferQueueContent: some View {
+        let current = sftp.transfers.filter { !$0.restored }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: LayoutMetrics.spacingXS) {
+                if let error = sftp.errorMessage {
+                    errorBanner(error)
+                }
+                if current.isEmpty {
+                    sectionEmptyState(
+                        systemImage: "arrow.up.arrow.down.circle",
+                        title: "暂无传输任务",
+                        detail: "上传或下载文件后，当前会话的传输队列会显示在这里。"
+                    )
+                } else {
+                    ForEach(current) { transfer in
+                        SFTPTransferRowView(transfer: transfer)
+                    }
+                }
+            }
+            .padding(LayoutMetrics.panelInset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var transferHistoryContent: some View {
+        let history = sftp.transfers.filter(\.restored)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: LayoutMetrics.spacingXS) {
+                if let error = sftp.errorMessage {
+                    errorBanner(error)
+                }
+                if history.isEmpty {
+                    sectionEmptyState(
+                        systemImage: "clock.arrow.circlepath",
+                        title: "暂无历史传输",
+                        detail: "上次会话中断的传输记录会在重新连接后显示在这里，可按需重试。"
+                    )
+                } else {
+                    ForEach(history) { transfer in
+                        SFTPTransferRowView(transfer: transfer)
+                    }
+                }
+            }
+            .padding(LayoutMetrics.panelInset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func sectionEmptyState(systemImage: String, title: String, detail: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 24, weight: .light))
+                .foregroundStyle(theme.textSecondary.color.opacity(0.75))
+            Text(verbatim: title)
+                .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
+                .foregroundStyle(theme.textPrimary.color)
+            Text(verbatim: detail)
+                .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                .foregroundStyle(theme.textSecondary.color)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, LayoutMetrics.spacingL)
+    }
+
     private func connectionSummary(_ session: RPCSFTPInfo) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "server.rack")
@@ -521,11 +756,6 @@ struct SFTPPanelView: View {
                 .foregroundStyle(theme.textSecondary.color)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            Text(verbatim: session.mode == "mux" ? "复用 ControlMaster" : "独立 ssh 进程")
-                .font(.system(size: 10))
-                .foregroundStyle(theme.textSecondary.color.opacity(0.9))
-                .lineLimit(1)
-                .help(session.mode == "process" && session.pid > 0 ? "PID \(session.pid)" : session.mode)
         }
         .padding(.horizontal, LayoutMetrics.panelInset)
         .frame(height: 28)
@@ -801,38 +1031,6 @@ private struct SFTPEntryRowView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-    }
-}
-
-/// 当前 SFTP 会话的上传/下载任务列表。
-private struct SFTPTransferSectionView: View {
-    @Environment(SFTPController.self) private var sftp
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Text(verbatim: "传输")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .semibold))
-                    .foregroundStyle(theme.textPrimary.color)
-                if sftp.runningTransferCount > 0 {
-                    Text(verbatim: "\(sftp.runningTransferCount) 进行中")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(theme.focusBorder.color)
-                        .padding(.horizontal, 5)
-                        .frame(height: 16)
-                        .background(theme.badgeBackground.color, in: Capsule())
-                }
-                Spacer(minLength: 0)
-            }
-            ForEach(sftp.transfers) { transfer in
-                SFTPTransferRowView(transfer: transfer)
-            }
-            Rectangle()
-                .fill(theme.panelBorder.color.opacity(0.35))
-                .frame(height: LayoutMetrics.structureLineWidth)
-                .padding(.top, 2)
-        }
     }
 }
 

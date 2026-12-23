@@ -105,6 +105,7 @@ enum HostConnectionLauncher {
         case .sftp:
             layout.isRightPanelVisible = true
             rightPanel.mode = .files
+            rightPanel.sftpSection = .directory
             sftp.beginDraft(
                 prefill: SFTPPrefill(
                     target: host.hostname,
