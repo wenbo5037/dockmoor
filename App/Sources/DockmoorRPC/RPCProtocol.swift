@@ -255,6 +255,10 @@ public struct RPCPendingHostKey: Decodable, Sendable, Equatable, Identifiable {
     public let keyType: String
     public let fingerprint: String
     public let prompt: String
+    /// 触发确认的功能（ssh / vnc / sftp / forward）；旧内核可能缺省。
+    public let operation: String?
+    /// 非会话预检任务 ID（ssh.hostKeyCheck 返回）；会话级确认缺省。
+    public let jobId: String?
 
     public var id: String { requestId }
 }
@@ -262,6 +266,18 @@ public struct RPCPendingHostKey: Decodable, Sendable, Equatable, Identifiable {
 /// session.hostKeyPending 响应结果。
 public struct RPCHostKeyPendingResult: Decodable, Sendable, Equatable {
     public let requests: [RPCPendingHostKey]
+}
+
+/// ssh.hostKeyCheck / ssh.hostKeyCheckStatus 响应结果。
+public struct RPCHostKeyCheckResult: Decodable, Sendable, Equatable {
+    public let jobId: String
+    /// checking / verified / rejected / changed / failed
+    public let state: String
+    public let error: String?
+
+    public var isTerminal: Bool {
+        state != "checking"
+    }
 }
 
 /// 通用确认结果（session.resize / session.close）。

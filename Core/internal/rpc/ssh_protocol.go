@@ -1,5 +1,7 @@
 package rpc
 
+import "dockmoor/core/internal/session"
+
 // SSHConfigPathParams 是 ssh.configPath 请求参数。
 // configPath 省略时查询默认 ~/.ssh/config；显式传入时必须为绝对路径。
 type SSHConfigPathParams struct {
@@ -29,4 +31,22 @@ type SSHResolveResult struct {
 	Port         int    `json:"port"`
 	ProxyJump    string `json:"proxyJump"`
 	ProxyCommand string `json:"proxyCommand"`
+}
+
+// SSHHostKeyCheckParams 是 ssh.hostKeyCheck 请求参数。
+// operation 标识发起预检的功能（当前支持 sftp / forward），会写入待确认请求供 UI 匹配。
+type SSHHostKeyCheckParams struct {
+	Target     string `json:"target"`
+	User       string `json:"user,omitempty"`
+	Port       int    `json:"port,omitempty"`
+	ConfigPath string `json:"configPath,omitempty"`
+	Operation  string `json:"operation"`
+}
+
+// SSHHostKeyCheckResult 是 ssh.hostKeyCheck / ssh.hostKeyCheckStatus 响应结果。
+type SSHHostKeyCheckResult = session.HostKeyCheckInfo
+
+// SSHHostKeyCheckStatusParams 是 ssh.hostKeyCheckStatus 请求参数。
+type SSHHostKeyCheckStatusParams struct {
+	JobID string `json:"jobId"`
 }

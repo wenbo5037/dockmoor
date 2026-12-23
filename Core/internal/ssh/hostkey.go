@@ -38,6 +38,9 @@ var (
 	ErrHostKeyVerification = errors.New("ssh: host key verification failed")
 	// ErrHostKeyPromptInvalid 表示捕获到了确认提示，但无法可靠解析主机/指纹。
 	ErrHostKeyPromptInvalid = errors.New("ssh: invalid host key prompt")
+	// ErrHostKeyConfirmationRequired 表示当前操作要求先通过异步主机密钥确认流程预检；
+	// 由非交互调用方在遇到首次连接提示时立即返回，不阻塞等待 UI。
+	ErrHostKeyConfirmationRequired = errors.New("ssh: host key confirmation required")
 )
 
 // HostKeyPrompt 是捕获到的系统 ssh 主机密钥确认提示。

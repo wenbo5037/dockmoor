@@ -441,6 +441,10 @@ func (s *Server) handleLine(line []byte, state *connState) (*Response, bool) {
 		return respond(s.handleSSHConfigPath(req)), false
 	case MethodSSHResolve:
 		return respond(s.handleSSHResolve(req)), false
+	case MethodSSHHostKeyCheck:
+		return respond(s.handleSSHHostKeyCheck(req)), false
+	case MethodSSHHostKeyCheckStatus:
+		return respond(s.handleSSHHostKeyCheckStatus(req)), false
 	case MethodForwardCreate:
 		return respond(s.handleForwardCreate(req)), false
 	case MethodForwardList:

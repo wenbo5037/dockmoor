@@ -73,6 +73,7 @@ func newRPCSFTPTestManager(t *testing.T) *rpcSFTPEnv {
 	}
 	bin := filepath.Join(base, "fake-ssh")
 	script := fmt.Sprintf(`#!/bin/sh
+`+rpcKnownProbeBranch+`
 if [ -f %s ]; then
   echo 'Host key verification failed.' >&2
   exit 255

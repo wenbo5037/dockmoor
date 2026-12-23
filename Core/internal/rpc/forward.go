@@ -36,7 +36,10 @@ func (s *Server) handleForwardCreate(req Request) *Response {
 		ListenPort: params.ListenPort,
 		DestHost:   params.DestHost,
 		DestPort:   params.DestPort,
-	}, forward.CreateOptions{Secret: secret})
+	}, forward.CreateOptions{
+		Secret:          secret,
+		HostKeyPrompter: requireHostKeyConfirmationPrompter(),
+	})
 	if err != nil {
 		return forwardErrorResponse(req.ID, err)
 	}
@@ -71,6 +74,9 @@ func (s *Server) handleForwardCancel(req Request) *Response {
 }
 
 func forwardErrorResponse(id json.RawMessage, err error) *Response {
+	if resp, ok := hostKeyErrorResponse(id, err); ok {
+		return resp
+	}
 	switch {
 	case errors.Is(err, forward.ErrInvalidSpec):
 		return errorResponse(id, CodeInvalidParams, err.Error())

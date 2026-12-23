@@ -1048,6 +1048,15 @@ struct SFTPConnectSheet: View {
         }
         .frame(width: 520, height: 460)
         .background(theme.windowBackground.color)
+        .overlay {
+            if let prompt = draft.hostKeyPrompt {
+                HostKeyPromptView(prompt: prompt) { accept in
+                    Task { @MainActor in
+                        await sftp.respondHostKey(accept: accept)
+                    }
+                }
+            }
+        }
         .preferredColorScheme(.dark)
     }
 
@@ -1070,7 +1079,7 @@ struct SFTPConnectSheet: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(draft.isSaving)
+            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
             .help("关闭")
             .accessibilityLabel("关闭")
         }
@@ -1178,7 +1187,7 @@ struct SFTPConnectSheet: View {
             Image(systemName: "lock.shield")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "SFTP 会话由系统 ssh 子进程（-s sftp）承载，协议由内核 pkg/sftp 处理。优先复用已有 SSH ControlMaster；无可用主连接时启动独立 ssh 进程。仅支持密钥 / ssh-agent 认证，不会自动接受未知主机密钥：请先连接一次该主机完成指纹确认。")
+            Text(verbatim: "SFTP 会话由系统 ssh 子进程（-s sftp）承载，协议由内核 pkg/sftp 处理。优先复用已有 SSH ControlMaster；无可用主连接时启动独立 ssh 进程。仅支持密钥 / ssh-agent 认证；首次连接会先弹出主机指纹确认浮层，接受后写入 known_hosts，拒绝或密钥变更则中止连接。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textSecondary.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1213,7 +1222,7 @@ struct SFTPConnectSheet: View {
                     )
             }
             .buttonStyle(.plain)
-            .disabled(draft.isSaving)
+            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
             .keyboardShortcut(.cancelAction)
 
             Button {

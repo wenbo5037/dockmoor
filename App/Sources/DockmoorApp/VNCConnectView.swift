@@ -89,7 +89,7 @@ struct VNCConnectSheet: View {
                 Text(verbatim: "VNC 流量强制经 SSH 隧道转发")
                     .font(.system(size: LayoutMetrics.fontSizeBody, weight: .semibold))
                     .foregroundStyle(theme.textPrimary.color)
-                Text(verbatim: "独立 VNC helper 只连接 127.0.0.1 本地转发端口，不直连远端 VNC 地址。SSH 主机密钥按 known_hosts 严格校验；首次连接前请先信任该 SSH 主机。")
+                Text(verbatim: "独立 VNC helper 只连接 127.0.0.1 本地转发端口，不直连远端 VNC 地址。SSH 主机密钥按 known_hosts 严格校验；首次连接会在窗格内弹出指纹确认，接受后写入 known_hosts。")
                     .font(.system(size: LayoutMetrics.fontSizeSecondary))
                     .foregroundStyle(theme.textSecondary.color)
                     .fixedSize(horizontal: false, vertical: true)

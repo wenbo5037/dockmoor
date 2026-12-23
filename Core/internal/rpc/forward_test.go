@@ -20,6 +20,7 @@ func newForwardTestManager(t *testing.T) *forward.Manager {
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "fake-ssh")
 	script := `#!/bin/sh
+` + rpcKnownProbeBranch + `
 trap 'exit 0' TERM
 while true; do sleep 1; done
 `

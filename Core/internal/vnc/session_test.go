@@ -96,6 +96,66 @@ func TestVNCSessionRejectsTunnelSecretWithoutSupport(t *testing.T) {
 	}
 }
 
+type fakeVNCTunnelAwareOpener struct {
+	*fakeVNCTunnelOpener
+	mu       sync.Mutex
+	aware    int
+	prompter ssh.HostKeyPrompter
+}
+
+func (o *fakeVNCTunnelAwareOpener) OpenWithSecretAndPrompter(_ context.Context, _ ssh.ResolveRequest, _ string, _ int, _ string, prompter ssh.HostKeyPrompter) (Tunnel, error) {
+	o.mu.Lock()
+	o.aware++
+	o.prompter = prompter
+	o.mu.Unlock()
+	return nil, errors.New("aware opener stop")
+}
+
+func (o *fakeVNCTunnelAwareOpener) awareSnapshot() (int, ssh.HostKeyPrompter) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.aware, o.prompter
+}
+
+func TestVNCSessionPassesHostKeyPrompterToAwareTunnelOpener(t *testing.T) {
+	dir := t.TempDir()
+	dummy := filepath.Join(dir, "helper")
+	if err := os.WriteFile(dummy, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write dummy helper: %v", err)
+	}
+	opener := &fakeVNCTunnelAwareOpener{fakeVNCTunnelOpener: &fakeVNCTunnelOpener{port: 5900}}
+	called := false
+	prompter := ssh.HostKeyPrompterFunc(func(context.Context, ssh.HostKeyPrompt) (bool, error) {
+		called = true
+		return false, errors.New("prompt should not be called")
+	})
+	sess, err := NewSession("vnc-aware", SessionOptions{
+		HelperPath:      dummy,
+		SSHRequest:      ssh.ResolveRequest{Target: "lab"},
+		RemoteHost:      "127.0.0.1",
+		RemotePort:      5900,
+		Width:           320,
+		Height:          200,
+		TunnelOpener:    opener,
+		HostKeyPrompter: prompter,
+	})
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
+	defer sess.Close()
+	info := waitStateAtLeast(t, sess, SessionFailed, SessionRunning)
+	if info.State != SessionFailed || !strings.Contains(info.Error, "aware opener stop") {
+		t.Fatalf("session info = %+v, want aware opener failure", info)
+	}
+	aware, gotPrompter := opener.awareSnapshot()
+	if aware != 1 || gotPrompter == nil {
+		t.Fatalf("aware calls=%d prompter=%v, want one call with non-nil prompter", aware, gotPrompter)
+	}
+	if called {
+		t.Fatal("host key prompter should not run before tunnel opener verifies host key")
+	}
+}
+
 type fakeVNCTunnelSecretOpener struct {
 	*fakeVNCTunnelOpener
 	mu          sync.Mutex

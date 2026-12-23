@@ -458,6 +458,40 @@ public actor RPCClient {
         }
     }
 
+    /// 启动异步主机密钥预检任务（sftp.open / forward.create 前先确认首次主机密钥）。
+    public func beginHostKeyCheck(
+        target: String,
+        user: String?,
+        port: Int?,
+        configPath: String?,
+        operation: String
+    ) throws -> RPCHostKeyCheckResult {
+        struct Params: Encodable {
+            let target: String
+            let user: String?
+            let port: Int?
+            let configPath: String?
+            let operation: String
+        }
+        let params = try JSONEncoder().encode(Params(
+            target: target,
+            user: user,
+            port: port,
+            configPath: configPath,
+            operation: operation
+        ))
+        return try call(method: "ssh.hostKeyCheck", paramsData: params, as: RPCHostKeyCheckResult.self)
+    }
+
+    /// 查询异步主机密钥预检任务状态。
+    public func hostKeyCheckStatus(jobID: String) throws -> RPCHostKeyCheckResult {
+        struct Params: Encodable {
+            let jobId: String
+        }
+        let params = try JSONEncoder().encode(Params(jobId: jobID))
+        return try call(method: "ssh.hostKeyCheckStatus", paramsData: params, as: RPCHostKeyCheckResult.self)
+    }
+
     /// 读取主机分组列表。
     public func listGroups() throws -> [RPCGroup] {
         let result = try call(method: "group.list", paramsData: nil, as: RPCGroupListResult.self)

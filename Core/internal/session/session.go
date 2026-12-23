@@ -44,6 +44,11 @@ const (
 
 	// DefaultHostKeyTimeout 是等待 UI 确认主机密钥的默认上限。
 	DefaultHostKeyTimeout = 2 * time.Minute
+
+	// hostKeyJobTTL 是异步主机密钥预检任务结果在内存中的保留时长。
+	hostKeyJobTTL = 5 * time.Minute
+	// maxHostKeyJobs 是内存中保留的预检任务上限，防止异常调用无限堆积。
+	maxHostKeyJobs = 64
 )
 
 // Kind 是会话类型。
@@ -111,6 +116,8 @@ type PendingRDPCertificate struct {
 }
 
 // PendingHostKey 是等待 UI 确认的主机密钥指纹请求。
+// Operation 标识触发本次确认的功能（ssh / vnc / sftp / forward）；
+// SessionID 用于会话级过滤，JobID 用于非会话预检任务匹配。
 type PendingHostKey struct {
 	RequestID   string `json:"requestId"`
 	SessionID   string `json:"sessionId"`
@@ -119,12 +126,49 @@ type PendingHostKey struct {
 	KeyType     string `json:"keyType"`
 	Fingerprint string `json:"fingerprint"`
 	Prompt      string `json:"prompt"`
+	Operation   string `json:"operation,omitempty"`
+	JobID       string `json:"jobId,omitempty"`
+}
+
+// HostKeyCheckInfo 是异步主机密钥预检任务的状态快照。
+// State 取值：checking / verified / rejected / changed / failed。
+type HostKeyCheckInfo struct {
+	JobID string `json:"jobId"`
+	State string `json:"state"`
+	Error string `json:"error,omitempty"`
+}
+
+const (
+	HostKeyStateChecking = "checking"
+	HostKeyStateVerified = "verified"
+	HostKeyStateRejected = "rejected"
+	HostKeyStateChanged  = "changed"
+	HostKeyStateFailed   = "failed"
+)
+
+// ErrHostKeyCheckNotFound 表示指定 ID 的异步主机密钥预检任务不存在或已过期。
+var ErrHostKeyCheckNotFound = errors.New("session: host key check not found")
+
+// ErrInvalidHostKeyOperation 表示异步主机密钥预检的 operation 标识不合法。
+var ErrInvalidHostKeyOperation = errors.New("session: invalid host key operation")
+
+type hostKeyOwner struct {
+	sessionID string
+	operation string
+	jobID     string
 }
 
 type hostKeyWaiter struct {
 	PendingHostKey
 	seq      uint64
 	decision chan bool
+}
+
+type hostKeyJob struct {
+	info    HostKeyCheckInfo
+	cancel  context.CancelFunc
+	created time.Time
+	seq     uint64
 }
 
 // 会话层错误。
@@ -691,7 +735,9 @@ type Manager struct {
 
 	hostKeyMu       sync.Mutex
 	hostKeySeq      uint64
+	hostKeyJobSeq   uint64
 	pendingHostKeys map[string]*hostKeyWaiter
+	hostKeyJobs     map[string]*hostKeyJob
 	hostKeyTimeout  time.Duration
 }
 
@@ -716,6 +762,7 @@ func NewManagerWithSSHAndControl(shellPath string, sshResolver *ssh.Resolver, co
 		control:         control,
 		sessions:        make(map[string]*Session),
 		pendingHostKeys: make(map[string]*hostKeyWaiter),
+		hostKeyJobs:     make(map[string]*hostKeyJob),
 	}
 }
 
@@ -823,15 +870,16 @@ func (m *Manager) CreateVNCWithSecrets(sshReq ssh.ResolveRequest, remoteHost str
 	}
 	id := m.nextSessionID()
 	vs, err := vnc.NewSession(id, vnc.SessionOptions{
-		HelperPath:   helperPath,
-		SSHRequest:   sshReq,
-		RemoteHost:   remoteHost,
-		RemotePort:   remotePort,
-		Password:     []byte(vncSecret),
-		TunnelSecret: tunnelSecret,
-		Width:        width,
-		Height:       height,
-		TunnelOpener: opener,
+		HelperPath:      helperPath,
+		SSHRequest:      sshReq,
+		RemoteHost:      remoteHost,
+		RemotePort:      remotePort,
+		Password:        []byte(vncSecret),
+		TunnelSecret:    tunnelSecret,
+		Width:           width,
+		Height:          height,
+		TunnelOpener:    opener,
+		HostKeyPrompter: m.prompterFor(hostKeyOwner{sessionID: id, operation: "vnc"}),
 	})
 	if err != nil {
 		return Info{}, err
@@ -1020,9 +1068,7 @@ func (m *Manager) CreateSSH(req ssh.ResolveRequest, secret string, cols, rows ui
 //     -o ControlMaster=no），复用已校验的主连接，不再重复探测主机密钥；
 //   - 主会话退出后通过 onFinish 释放租约并删除 mux socket。
 func (m *Manager) setupSSH(ctx context.Context, sess *Session, req ssh.ResolveRequest, secret string) {
-	prompter := ssh.HostKeyPrompterFunc(func(promptCtx context.Context, prompt ssh.HostKeyPrompt) (bool, error) {
-		return m.promptHostKey(promptCtx, sess, prompt)
-	})
+	prompter := m.prompterFor(hostKeyOwner{sessionID: sess.ID(), operation: "ssh"})
 
 	if m.control == nil {
 		if err := m.sshResolver.VerifyHostKey(ctx, req, prompter); err != nil {
@@ -1066,26 +1112,142 @@ func (m *Manager) setupSSH(ctx context.Context, sess *Session, req ssh.ResolveRe
 	lease.Started()
 }
 
+// prompterFor 构造绑定到某个会话/异步预检任务的主机密钥确认回调。
+func (m *Manager) prompterFor(owner hostKeyOwner) ssh.HostKeyPrompter {
+	return ssh.HostKeyPrompterFunc(func(promptCtx context.Context, prompt ssh.HostKeyPrompt) (bool, error) {
+		return m.promptHostKey(promptCtx, owner, prompt)
+	})
+}
+
+func (m *Manager) effectiveHostKeyTimeout() time.Duration {
+	if m.hostKeyTimeout > 0 {
+		return m.hostKeyTimeout
+	}
+	return DefaultHostKeyTimeout
+}
+
+// BeginHostKeyCheck 启动一个异步主机密钥预检任务并立即返回任务 ID。
+// 首次连接提示会进入 PendingHostKeys，由 UI 通过 DecideHostKey 决定；
+// 已存在于 known_hosts 的目标在后台探测完成后状态变为 verified。
+func (m *Manager) BeginHostKeyCheck(req ssh.ResolveRequest, operation string) (HostKeyCheckInfo, error) {
+	if m == nil || m.sshResolver == nil {
+		return HostKeyCheckInfo{}, ErrSSHUnavailable
+	}
+	if operation == "" || len(operation) > 32 || strings.ContainsAny(operation, " \t\r\n") {
+		return HostKeyCheckInfo{}, ErrInvalidHostKeyOperation
+	}
+	if _, _, err := m.sshResolver.ConfigForRequest(req); err != nil {
+		return HostKeyCheckInfo{}, err
+	}
+
+	m.hostKeyMu.Lock()
+	m.pruneHostKeyJobsLocked(time.Now())
+	m.hostKeyJobSeq++
+	jobID := fmt.Sprintf("hkj%d", m.hostKeyJobSeq)
+	ctx, cancel := context.WithTimeout(context.Background(), m.effectiveHostKeyTimeout())
+	job := &hostKeyJob{
+		info:    HostKeyCheckInfo{JobID: jobID, State: HostKeyStateChecking},
+		cancel:  cancel,
+		created: time.Now(),
+		seq:     m.hostKeyJobSeq,
+	}
+	if m.hostKeyJobs == nil {
+		m.hostKeyJobs = make(map[string]*hostKeyJob)
+	}
+	m.hostKeyJobs[jobID] = job
+	info := job.info
+	m.hostKeyMu.Unlock()
+
+	go func() {
+		err := m.sshResolver.VerifyHostKey(ctx, req, m.prompterFor(hostKeyOwner{operation: operation, jobID: jobID}))
+		state := HostKeyStateVerified
+		message := ""
+		if err != nil {
+			switch {
+			case errors.Is(err, ssh.ErrHostKeyRejected):
+				state = HostKeyStateRejected
+			case errors.Is(err, ssh.ErrHostKeyChanged):
+				state = HostKeyStateChanged
+			default:
+				state = HostKeyStateFailed
+			}
+			message = err.Error()
+		}
+		m.hostKeyMu.Lock()
+		if current, ok := m.hostKeyJobs[jobID]; ok && current == job {
+			current.info.State = state
+			current.info.Error = message
+		}
+		m.hostKeyMu.Unlock()
+		cancel()
+	}()
+	return info, nil
+}
+
+// HostKeyCheckStatus 返回异步主机密钥预检任务的当前状态。
+func (m *Manager) HostKeyCheckStatus(jobID string) (HostKeyCheckInfo, error) {
+	if m == nil {
+		return HostKeyCheckInfo{}, ErrHostKeyCheckNotFound
+	}
+	m.hostKeyMu.Lock()
+	defer m.hostKeyMu.Unlock()
+	m.pruneHostKeyJobsLocked(time.Now())
+	job, ok := m.hostKeyJobs[jobID]
+	if !ok {
+		return HostKeyCheckInfo{}, ErrHostKeyCheckNotFound
+	}
+	return job.info, nil
+}
+
+func (m *Manager) pruneHostKeyJobsLocked(now time.Time) {
+	for id, job := range m.hostKeyJobs {
+		if job == nil || now.Sub(job.created) > hostKeyJobTTL {
+			if job != nil && job.cancel != nil && job.info.State == HostKeyStateChecking {
+				job.cancel()
+			}
+			delete(m.hostKeyJobs, id)
+		}
+	}
+	for len(m.hostKeyJobs) > maxHostKeyJobs {
+		var oldestID string
+		var oldestSeq uint64
+		for id, job := range m.hostKeyJobs {
+			if oldestID == "" || job.seq < oldestSeq {
+				oldestID, oldestSeq = id, job.seq
+			}
+		}
+		if oldestID == "" {
+			break
+		}
+		if job := m.hostKeyJobs[oldestID]; job != nil && job.cancel != nil && job.info.State == HostKeyStateChecking {
+			job.cancel()
+		}
+		delete(m.hostKeyJobs, oldestID)
+	}
+}
+
 // promptHostKey 登记一个待 UI 确认的主机密钥请求并等待决定、取消或超时。
-func (m *Manager) promptHostKey(ctx context.Context, sess *Session, prompt ssh.HostKeyPrompt) (bool, error) {
+func (m *Manager) promptHostKey(ctx context.Context, owner hostKeyOwner, prompt ssh.HostKeyPrompt) (bool, error) {
 	m.hostKeyMu.Lock()
 	m.hostKeySeq++
 	requestID := fmt.Sprintf("hk%d", m.hostKeySeq)
 	waiter := &hostKeyWaiter{
 		PendingHostKey: PendingHostKey{
 			RequestID:   requestID,
-			SessionID:   sess.ID(),
+			SessionID:   owner.sessionID,
 			Target:      prompt.Target,
 			Host:        prompt.Host,
 			KeyType:     prompt.KeyType,
 			Fingerprint: prompt.Fingerprint,
 			Prompt:      prompt.Prompt,
+			Operation:   owner.operation,
+			JobID:       owner.jobID,
 		},
 		seq:      m.hostKeySeq,
 		decision: make(chan bool, 1),
 	}
 	m.pendingHostKeys[requestID] = waiter
-	timeout := m.hostKeyTimeout
+	timeout := m.effectiveHostKeyTimeout()
 	m.hostKeyMu.Unlock()
 
 	defer func() {
@@ -1096,9 +1258,6 @@ func (m *Manager) promptHostKey(ctx context.Context, sess *Session, prompt ssh.H
 		m.hostKeyMu.Unlock()
 	}()
 
-	if timeout <= 0 {
-		timeout = DefaultHostKeyTimeout
-	}
 	timer := time.NewTimer(timeout)
 	defer timer.Stop()
 
@@ -1155,6 +1314,12 @@ func (m *Manager) clearPendingForSession(sessionID string) {
 
 func (m *Manager) clearPendingHostKeys() {
 	m.hostKeyMu.Lock()
+	for _, job := range m.hostKeyJobs {
+		if job != nil && job.cancel != nil {
+			job.cancel()
+		}
+	}
+	m.hostKeyJobs = make(map[string]*hostKeyJob)
 	m.pendingHostKeys = make(map[string]*hostKeyWaiter)
 	m.hostKeyMu.Unlock()
 }

@@ -163,6 +163,9 @@ type CreateOptions struct {
 	// Secret 是调用方从系统凭据库读取的主机密码；仅用于独立 ssh 进程的 fd 3
 	// askpass 注入，不进入 argv、环境变量、日志或转发状态。复用 ControlMaster 时忽略。
 	Secret string
+	// HostKeyPrompter 非空时，在启动独立 ssh 进程前通过 Resolver.VerifyHostKey
+	// 校验主机密钥（known_hosts 已信任则静默通过；首次连接由回调决定）。
+	HostKeyPrompter ssh.HostKeyPrompter
 }
 
 // Create 创建端口转发并立即返回状态（active 或错误），不注入保存的主机密码。
@@ -234,6 +237,12 @@ func (m *Manager) CreateWithOptions(ctx context.Context, req ssh.ResolveRequest,
 			} else {
 				muxErr = err
 			}
+		}
+	}
+
+	if options.HostKeyPrompter != nil {
+		if err := m.resolver.VerifyHostKey(ctx, req, options.HostKeyPrompter); err != nil {
+			return Info{}, err
 		}
 	}
 

@@ -58,19 +58,23 @@ type SessionOptions struct {
 	Width        int
 	Height       int
 	TunnelOpener TunnelOpener
+	// HostKeyPrompter 非空且 TunnelOpener 支持 HostKeyAwareTunnelOpener 时，
+	// 建立 SSH 隧道前会先校验主机密钥；首次连接提示交给内核/UI 确认。
+	HostKeyPrompter ssh.HostKeyPrompter
 }
 
 type Session struct {
-	id           string
-	helperPath   string
-	sshReq       ssh.ResolveRequest
-	remoteHost   string
-	remotePort   int
-	password     []byte
-	tunnelSecret []byte
-	width        int
-	height       int
-	tunnelOpener TunnelOpener
+	id              string
+	helperPath      string
+	sshReq          ssh.ResolveRequest
+	remoteHost      string
+	remotePort      int
+	password        []byte
+	tunnelSecret    []byte
+	width           int
+	height          int
+	tunnelOpener    TunnelOpener
+	hostKeyPrompter ssh.HostKeyPrompter
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -125,20 +129,21 @@ func NewSession(id string, opts SessionOptions) (*Session, error) {
 	tunnelSecret := append([]byte(nil), opts.TunnelSecret...)
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Session{
-		id:           id,
-		helperPath:   opts.HelperPath,
-		sshReq:       sshReq,
-		remoteHost:   remoteHost,
-		remotePort:   remotePort,
-		password:     password,
-		tunnelSecret: tunnelSecret,
-		width:        width,
-		height:       height,
-		tunnelOpener: opts.TunnelOpener,
-		ctx:          ctx,
-		cancel:       cancel,
-		state:        SessionConnecting,
-		sinkChanged:  make(chan struct{}, 1),
+		id:              id,
+		helperPath:      opts.HelperPath,
+		sshReq:          sshReq,
+		remoteHost:      remoteHost,
+		remotePort:      remotePort,
+		password:        password,
+		tunnelSecret:    tunnelSecret,
+		width:           width,
+		height:          height,
+		tunnelOpener:    opts.TunnelOpener,
+		hostKeyPrompter: opts.HostKeyPrompter,
+		ctx:             ctx,
+		cancel:          cancel,
+		state:           SessionConnecting,
+		sinkChanged:     make(chan struct{}, 1),
 	}
 	go s.run()
 	return s, nil
@@ -203,7 +208,9 @@ func (s *Session) run() {
 	s.mu.Unlock()
 
 	var tunnel Tunnel
-	if len(tunnelSecret) > 0 {
+	if aware, ok := s.tunnelOpener.(HostKeyAwareTunnelOpener); ok {
+		tunnel, err = aware.OpenWithSecretAndPrompter(s.ctx, s.sshReq, s.remoteHost, s.remotePort, string(tunnelSecret), s.hostKeyPrompter)
+	} else if len(tunnelSecret) > 0 {
 		secretOpener, ok := s.tunnelOpener.(SecretTunnelOpener)
 		if !ok {
 			if s.ctx.Err() == nil {

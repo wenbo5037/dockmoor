@@ -23,6 +23,8 @@ final class SFTPConnectDraft: Identifiable {
     var hostID: Int64?
     var errorMessage: String?
     var isSaving: Bool = false
+    var hostKeyPrompt: RPCPendingHostKey?
+    var hostKeyDecisionInFlight: String?
 
     init(prefill: SFTPPrefill? = nil) {
         self.target = prefill?.target ?? ""
@@ -160,8 +162,38 @@ final class SFTPController {
     }
 
     func cancelDraft() {
-        guard draft?.isSaving != true else { return }
-        draft = nil
+        guard let draft else { return }
+        // 普通保存/连接请求进行中保持禁用取消；只允许在等待主机指纹确认时中止。
+        if draft.isSaving && draft.hostKeyPrompt == nil { return }
+        let prompt = draft.hostKeyPrompt
+        let core = self.core
+        self.draft = nil
+        if let prompt, let core {
+            Task { try? await core.decideHostKey(requestID: prompt.requestId, accept: false) }
+        }
+    }
+
+    /// 提交主机指纹确认结果（表单浮层）。
+    func respondHostKey(accept: Bool) async {
+        guard let draft, let prompt = draft.hostKeyPrompt,
+              draft.hostKeyDecisionInFlight == nil, let core else { return }
+        draft.hostKeyDecisionInFlight = prompt.requestId
+        defer {
+            if draft.hostKeyDecisionInFlight == prompt.requestId {
+                draft.hostKeyDecisionInFlight = nil
+            }
+        }
+        do {
+            try await core.decideHostKey(requestID: prompt.requestId, accept: accept)
+            if draft.hostKeyPrompt?.requestId == prompt.requestId {
+                draft.hostKeyPrompt = nil
+            }
+        } catch {
+            if draft.hostKeyPrompt?.requestId == prompt.requestId {
+                draft.hostKeyPrompt = nil
+            }
+            draft.errorMessage = SFTPErrorText.describe(error)
+        }
     }
 
     func submitDraft() async {
@@ -175,10 +207,28 @@ final class SFTPController {
             return
         }
         draft.isSaving = true
-        defer { draft.isSaving = false }
+        defer {
+            if self.draft === draft { draft.isSaving = false }
+        }
 
         let oldID = session?.id
         do {
+            try await ensureHostKeyConfirmed(
+                core: core,
+                target: request.target,
+                user: request.user,
+                port: request.port,
+                configPath: request.configPath,
+                operation: "sftp",
+                isActive: { [weak self, weak draft] in
+                    guard let self, let draft else { return false }
+                    return self.draft === draft
+                },
+                onPrompt: { [weak draft] prompt in
+                    draft?.hostKeyPrompt = prompt
+                }
+            )
+            guard self.draft === draft else { throw CancellationError() }
             let info = try await core.openSFTP(
                 target: request.target,
                 user: request.user,
@@ -207,7 +257,11 @@ final class SFTPController {
                 try? await core.closeSFTP(id: info.id)
                 throw error
             }
+        } catch is CancellationError {
+            return
         } catch {
+            guard self.draft === draft else { return }
+            draft.hostKeyPrompt = nil
             draft.errorMessage = SFTPErrorText.describe(error)
         }
     }
@@ -509,6 +563,9 @@ enum SFTPErrorText {
             return validation.message
         }
         if let rpc = error as? RPCError {
+            if let hostKeyMessage = HostKeyCheckText.rpcMessage(code: rpc.code, raw: clean(rpc.message)) {
+                return hostKeyMessage
+            }
             switch rpc.code {
             case -32020:
                 return "指定的 SSH config 文件不存在，请检查路径。"

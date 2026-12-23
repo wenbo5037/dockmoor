@@ -390,6 +390,15 @@ struct PortForwardEditorSheet: View {
         }
         .frame(width: 560, height: 620)
         .background(theme.windowBackground.color)
+        .overlay {
+            if let prompt = draft.hostKeyPrompt {
+                HostKeyPromptView(prompt: prompt) { accept in
+                    Task { @MainActor in
+                        await forwards.respondHostKey(accept: accept)
+                    }
+                }
+            }
+        }
         .preferredColorScheme(.dark)
     }
 
@@ -414,7 +423,7 @@ struct PortForwardEditorSheet: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(draft.isSaving)
+            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
             .help("关闭")
             .accessibilityLabel("关闭")
         }
@@ -611,7 +620,7 @@ struct PortForwardEditorSheet: View {
             Image(systemName: "lock.shield")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.focusBorder.color)
-            Text(verbatim: "优先在已有 SSH ControlMaster 上使用 ssh -O forward；没有可用主连接或申请失败时，自动启动独立 ssh -N 进程。独立进程不会自动接受未知主机密钥：请先连接一次该主机完成指纹确认。监听地址仅接受 IPv4 / IPv6 字面量，默认 127.0.0.1。")
+            Text(verbatim: "优先在已有 SSH ControlMaster 上使用 ssh -O forward；没有可用主连接或申请失败时，自动启动独立 ssh -N 进程。首次连接会先弹出主机指纹确认浮层，接受后写入 known_hosts，拒绝或密钥变更则中止创建。监听地址仅接受 IPv4 / IPv6 字面量，默认 127.0.0.1。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textSecondary.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -648,7 +657,7 @@ struct PortForwardEditorSheet: View {
                     )
             }
             .buttonStyle(.plain)
-            .disabled(draft.isSaving)
+            .disabled(draft.isSaving && draft.hostKeyPrompt == nil)
             .keyboardShortcut(.cancelAction)
 
             Button {

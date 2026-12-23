@@ -35,7 +35,11 @@ func (s *Server) handleSFTPOpen(req Request) *Response {
 		User:       params.User,
 		Port:       params.Port,
 		ConfigPath: params.ConfigPath,
-	}, sftp.OpenOptions{AutoRetry: params.AutoRetry, Secret: secret})
+	}, sftp.OpenOptions{
+		AutoRetry:       params.AutoRetry,
+		Secret:          secret,
+		HostKeyPrompter: requireHostKeyConfirmationPrompter(),
+	})
 	if err != nil {
 		return sftpErrorResponse(req.ID, err)
 	}
@@ -83,6 +87,9 @@ func (s *Server) handleSFTPClose(req Request) *Response {
 }
 
 func sftpErrorResponse(id json.RawMessage, err error) *Response {
+	if resp, ok := hostKeyErrorResponse(id, err); ok {
+		return resp
+	}
 	switch {
 	case errors.Is(err, sftp.ErrInvalidPath), errors.Is(err, sftp.ErrInvalidLocalPath):
 		return errorResponse(id, CodeInvalidParams, err.Error())

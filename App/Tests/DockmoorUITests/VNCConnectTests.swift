@@ -277,6 +277,45 @@ struct VNCConnectTests {
         #expect(!legacy.favorite && legacy.lastUsedAt.isEmpty)
     }
 
+    @Test("主机密钥预检结果与待确认请求解码兼容旧内核")
+    func hostKeyPreflightDecoding() throws {
+        let checkJSON = """
+        {"jobId": "hkj7", "state": "verified"}
+        """
+        let verified = try JSONDecoder().decode(RPCHostKeyCheckResult.self, from: Data(checkJSON.utf8))
+        #expect(verified.jobId == "hkj7")
+        #expect(verified.state == "verified" && verified.error == nil && verified.isTerminal)
+
+        let checkingJSON = """
+        {"jobId": "hkj8", "state": "checking", "error": ""}
+        """
+        let checking = try JSONDecoder().decode(RPCHostKeyCheckResult.self, from: Data(checkingJSON.utf8))
+        #expect(checking.state == "checking" && !checking.isTerminal)
+
+        let pendingJSON = """
+        {"requests": [
+          {"requestId": "hk1", "sessionId": "", "target": "gw.lab", "host": "gw.lab",
+           "keyType": "ED25519", "fingerprint": "SHA256:abc", "prompt": "confirm?",
+           "operation": "sftp", "jobId": "hkj7"}
+        ]}
+        """
+        let pending = try JSONDecoder().decode(RPCHostKeyPendingResult.self, from: Data(pendingJSON.utf8))
+        #expect(pending.requests.count == 1)
+        #expect(pending.requests[0].operation == "sftp")
+        #expect(pending.requests[0].jobId == "hkj7")
+        #expect(pending.requests[0].sessionId.isEmpty)
+
+        let legacyJSON = """
+        {"requests": [
+          {"requestId": "hk2", "sessionId": "s1", "target": "gw.lab", "host": "gw.lab",
+           "keyType": "ED25519", "fingerprint": "SHA256:def", "prompt": "confirm?"}
+        ]}
+        """
+        let legacy = try JSONDecoder().decode(RPCHostKeyPendingResult.self, from: Data(legacyJSON.utf8))
+        #expect(legacy.requests.count == 1)
+        #expect(legacy.requests[0].operation == nil && legacy.requests[0].jobId == nil)
+    }
+
     @Test("失败提示映射保留内核错误码与原始原因")
     func failureMessages() {
         #expect(VNCFailureMessages.startFailure(RPCError(code: -32100, message: "VNC is not available")).contains("VNC 不可用"))
@@ -291,6 +330,9 @@ struct VNCConnectTests {
         #expect(VNCFailureMessages.failureMessage("resolution_mismatch: 320x200 vs 640x480").contains("画面尺寸不匹配"))
         #expect(VNCFailureMessages.failureMessage("connect_timeout").contains("连接超时"))
         #expect(VNCFailureMessages.failureMessage("vnc: open SSH tunnel: exit status 255").contains("SSH 隧道建立失败"))
+        #expect(VNCFailureMessages.failureMessage("vnc: open SSH tunnel: ssh: host key was not accepted: host gw.lab").contains("已拒绝该 SSH 主机密钥"))
+        #expect(VNCFailureMessages.failureMessage("vnc: open SSH tunnel: ssh: host key has changed for \"gw.lab\"").contains("主机密钥与 known_hosts 记录不一致"))
+        #expect(VNCFailureMessages.failureMessage("vnc: open SSH tunnel: ssh: host key verification canceled").contains("主机密钥确认未完成"))
         #expect(VNCFailureMessages.failureMessage("vnc: connection lost").contains("连接已断开"))
         #expect(VNCFailureMessages.failureMessage("connection_failed: refused").contains("无法建立 VNC 连接"))
         #expect(VNCFailureMessages.failureMessage("VNC is not available").contains("VNC 不可用"))

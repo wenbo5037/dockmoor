@@ -476,6 +476,8 @@ final class TerminalPane: Identifiable {
         self.core = core
         Task { _ = try? await core.markHostUsed(target.hostID) }
         state = .connecting
+        hostKeyPrompt = nil
+        hostKeyRequestInFlight = nil
         // 同一窗格重连时新会话帧序号从 1 重新开始：清空旧画面与序号，避免新帧被拒绝。
         frameSurface.reset()
 
@@ -505,6 +507,7 @@ final class TerminalPane: Identifiable {
             startVNCStatePolling(sessionID: info.sessionId, core: core)
         } catch {
             if !isClosed {
+                hostKeyPrompt = nil
                 state = .failed(VNCFailureMessages.startFailure(error))
             }
         }
@@ -526,6 +529,8 @@ final class TerminalPane: Identifiable {
     private func teardownVNCSession(core: CoreService) async {
         pollTask?.cancel()
         pollTask = nil
+        hostKeyPrompt = nil
+        hostKeyRequestInFlight = nil
         vncStream?.close()
         vncStream = nil
         if let oldSessionID = sessionID {
@@ -1014,6 +1019,7 @@ final class TerminalPane: Identifiable {
                 }
                 switch info.state ?? "" {
                 case "running":
+                    hostKeyPrompt = nil
                     pollTask = nil
                     if case .failed = state {
                         return
@@ -1022,6 +1028,7 @@ final class TerminalPane: Identifiable {
                     state = .connected(sessionID: sessionID, pid: info.pid)
                     return
                 case "failed":
+                    hostKeyPrompt = nil
                     pollTask = nil
                     let message = info.error?.trimmingCharacters(in: .whitespacesAndNewlines)
                     let display = (message?.isEmpty == false)
@@ -1033,6 +1040,7 @@ final class TerminalPane: Identifiable {
                     state = .failed(display)
                     return
                 case "exited":
+                    hostKeyPrompt = nil
                     pollTask = nil
                     if case .failed = state {
                         return
@@ -1040,11 +1048,12 @@ final class TerminalPane: Identifiable {
                     state = .exited(code: -1)
                     return
                 default:
-                    break
+                    await refreshPendingHostKey(sessionID: sessionID, core: core)
                 }
             } catch {
                 if !isClosed, self.sessionID == sessionID {
                     pollTask = nil
+                    hostKeyPrompt = nil
                     if case .failed = state {
                         return
                     }
@@ -1064,6 +1073,7 @@ final class TerminalPane: Identifiable {
         case .error(let message):
             pollTask?.cancel()
             pollTask = nil
+            hostKeyPrompt = nil
             if case .failed = state {
                 return
             }
@@ -1071,6 +1081,7 @@ final class TerminalPane: Identifiable {
         case .exit(let code):
             pollTask?.cancel()
             pollTask = nil
+            hostKeyPrompt = nil
             vncStream?.close()
             vncStream = nil
             switch state {
@@ -1084,6 +1095,7 @@ final class TerminalPane: Identifiable {
         case .closed:
             pollTask?.cancel()
             pollTask = nil
+            hostKeyPrompt = nil
             vncStream?.close()
             vncStream = nil
             if case .exited = state { return }

@@ -349,6 +349,15 @@ public enum VNCFailureMessages {
         if message.contains("connect_timeout") {
             return "VNC 连接超时：请检查 SSH 隧道与远端 VNC 地址。\n内核信息：\(message)"
         }
+        if message.contains("host key was not accepted") {
+            return "已拒绝该 SSH 主机密钥，VNC 隧道已中止。"
+        }
+        if message.contains("REMOTE HOST IDENTIFICATION HAS CHANGED") || message.contains("host key has changed") {
+            return "远端 SSH 主机密钥与 known_hosts 记录不一致，已拒绝建立 VNC 隧道。请先核实主机身份。\n内核信息：\(message)"
+        }
+        if message.contains("host key verification canceled") || message.contains("host key confirmation") {
+            return "SSH 主机密钥确认未完成或已超时，VNC 隧道已中止。\n内核信息：\(message)"
+        }
         if message.contains("open SSH tunnel") || message.contains("ssh:") {
             return "SSH 隧道建立失败：请确认 SSH 主机可达、known_hosts 已信任该主机且允许本地端口转发。\n内核信息：\(message)"
         }

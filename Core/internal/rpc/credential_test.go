@@ -439,6 +439,7 @@ func TestSFTPAndForwardRPCUseSavedCredentialAskpass(t *testing.T) {
 	}
 	sshPath := filepath.Join(dir, "fake-ssh")
 	script := fmt.Sprintf(`#!/bin/sh
+`+rpcKnownProbeBranch+`
 printf '%%s\n' "$*" >> '%s'
 env > '%s'
 if [ -n "$SSH_ASKPASS" ]; then

@@ -694,6 +694,34 @@ final class CoreService {
         return try await client.pendingHostKeys(sessionID: sessionID)
     }
 
+    /// 启动异步主机密钥预检任务（sftp / forward 这类阻塞式 RPC 前置步骤）。
+    func beginHostKeyCheck(
+        target: String,
+        user: String?,
+        port: Int?,
+        configPath: String?,
+        operation: String
+    ) async throws -> RPCHostKeyCheckResult {
+        guard let client else {
+            throw RPCClientError.notConnected
+        }
+        return try await client.beginHostKeyCheck(
+            target: target,
+            user: user,
+            port: port,
+            configPath: configPath,
+            operation: operation
+        )
+    }
+
+    /// 查询异步主机密钥预检任务状态。
+    func hostKeyCheckStatus(jobID: String) async throws -> RPCHostKeyCheckResult {
+        guard let client else {
+            throw RPCClientError.notConnected
+        }
+        return try await client.hostKeyCheckStatus(jobID: jobID)
+    }
+
     /// 提交主机密钥确认结果。
     func decideHostKey(requestID: String, accept: Bool) async throws {
         guard let client else {

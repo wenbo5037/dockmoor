@@ -24,37 +24,42 @@ const (
 
 // JSON-RPC 2.0 标准错误码与 Dockmoor 扩展错误码。
 const (
-	CodeParseError             = -32700
-	CodeInvalidRequest         = -32600
-	CodeMethodNotFound         = -32601
-	CodeInvalidParams          = -32602
-	CodeInternalError          = -32603
-	CodeMessageTooLarge        = -32001
-	CodeHandshakeRequired      = -32002
-	CodeUnsupportedVersion     = -32003
-	CodeSessionNotFound        = -32004
-	CodeHostNotFound           = -32010
-	CodeGroupNotFound          = -32011
-	CodeTagNotFound            = -32012
-	CodeGroupExists            = -32013
-	CodeTagExists              = -32014
-	CodeSSHConfigNotFound      = -32020
-	CodeSSHResolveFailed       = -32021
-	CodeHostKeyRequestNotFound = -32030
-	CodeRDPCertRequestNotFound = -32031
-	CodeForwardNotFound        = -32040
-	CodeForwardDuplicate       = -32041
-	CodeSFTPNotFound           = -32050
-	CodeSFTPFailed             = -32051
-	CodeSFTPTransferNotFound   = -32052
-	CodeSFTPTargetExists       = -32053
-	CodeSFTPTransferActive     = -32054
-	CodeCredentialFailed       = -32060
-	CodeSerialFailed           = -32070
-	CodeRDPFailed              = -32080
-	CodeTelnetDisabled         = -32090
-	CodeTelnetFailed           = -32091
-	CodeVNCFailed              = -32100
+	CodeParseError                  = -32700
+	CodeInvalidRequest              = -32600
+	CodeMethodNotFound              = -32601
+	CodeInvalidParams               = -32602
+	CodeInternalError               = -32603
+	CodeMessageTooLarge             = -32001
+	CodeHandshakeRequired           = -32002
+	CodeUnsupportedVersion          = -32003
+	CodeSessionNotFound             = -32004
+	CodeHostNotFound                = -32010
+	CodeGroupNotFound               = -32011
+	CodeTagNotFound                 = -32012
+	CodeGroupExists                 = -32013
+	CodeTagExists                   = -32014
+	CodeSSHConfigNotFound           = -32020
+	CodeSSHResolveFailed            = -32021
+	CodeHostKeyRequestNotFound      = -32030
+	CodeRDPCertRequestNotFound      = -32031
+	CodeHostKeyConfirmationRequired = -32032
+	CodeHostKeyRejected             = -32033
+	CodeHostKeyChanged              = -32034
+	CodeHostKeyVerificationFailed   = -32035
+	CodeHostKeyCheckNotFound        = -32036
+	CodeForwardNotFound             = -32040
+	CodeForwardDuplicate            = -32041
+	CodeSFTPNotFound                = -32050
+	CodeSFTPFailed                  = -32051
+	CodeSFTPTransferNotFound        = -32052
+	CodeSFTPTargetExists            = -32053
+	CodeSFTPTransferActive          = -32054
+	CodeCredentialFailed            = -32060
+	CodeSerialFailed                = -32070
+	CodeRDPFailed                   = -32080
+	CodeTelnetDisabled              = -32090
+	CodeTelnetFailed                = -32091
+	CodeVNCFailed                   = -32100
 )
 
 // 控制方法名。
@@ -93,6 +98,8 @@ const (
 	MethodTelnetSetEnabled       = "telnet.setEnabled"
 	MethodSSHConfigPath          = "ssh.configPath"
 	MethodSSHResolve             = "ssh.resolve"
+	MethodSSHHostKeyCheck        = "ssh.hostKeyCheck"
+	MethodSSHHostKeyCheckStatus  = "ssh.hostKeyCheckStatus"
 	MethodForwardCreate          = "forward.create"
 	MethodForwardList            = "forward.list"
 	MethodForwardCancel          = "forward.cancel"

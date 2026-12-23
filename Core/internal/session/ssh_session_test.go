@@ -334,6 +334,18 @@ printf 'SESSION_SHOULD_NOT_START\n'
 exit 0
 `
 	switch mode {
+	case "approve":
+		return prelude + `  printf "The authenticity of host 'host.example' can't be established.\r\n"
+  printf 'ED25519 key fingerprint is: SHA256:yiTQcuMGDvPf9q8eXzU1PE8akALkGlIrisumlTq/Uag\r\n'
+  printf 'Are you sure you want to continue connecting (yes/no/[fingerprint])? '
+  IFS= read -r answer
+  if [ "$answer" = "yes" ]; then
+    printf 'Permission denied (publickey).\r\n' >&2
+  else
+    printf 'Host key verification failed.\r\n' >&2
+  fi
+  exit 255
+` + suffix
 	case "reject":
 		return prelude + `  printf "The authenticity of host 'host.example' can't be established.\r\n"
   printf 'ED25519 key fingerprint is: SHA256:yiTQcuMGDvPf9q8eXzU1PE8akALkGlIrisumlTq/Uag\r\n'
@@ -743,4 +755,150 @@ exec /usr/bin/python3 "` + pyPath + `" "$@"
 	if _, err := os.Lstat(sockPath); !os.IsNotExist(err) {
 		t.Fatalf("socket still exists after third session exit: err=%v", err)
 	}
+}
+
+func waitPendingJob(t *testing.T, mgr *Manager, jobID string, timeout time.Duration) PendingHostKey {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for {
+		for _, req := range mgr.PendingHostKeys() {
+			if req.JobID == jobID {
+				return req
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("timeout waiting for pending host key for job %q; pending=%+v", jobID, mgr.PendingHostKeys())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func waitHostKeyJobState(t *testing.T, mgr *Manager, jobID, want string, timeout time.Duration) HostKeyCheckInfo {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for {
+		info, err := mgr.HostKeyCheckStatus(jobID)
+		if err != nil {
+			t.Fatalf("HostKeyCheckStatus(%s): %v", jobID, err)
+		}
+		if info.State == want {
+			return info
+		}
+		if info.State != HostKeyStateChecking {
+			t.Fatalf("host key job %s ended in %q (%s), want %q", jobID, info.State, info.Error, want)
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("timeout waiting for host key job %s state %q; last=%+v", jobID, want, info)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestAsyncHostKeyCheckApproveRejectChangedAndValidation(t *testing.T) {
+	newManager := func(t *testing.T, mode string) (*Manager, string) {
+		t.Helper()
+		dir := t.TempDir()
+		configPath := writeSSHConfig(t, filepath.Join(dir, "config"))
+		sshPath := writeExecutable(t, filepath.Join(dir, "fake-ssh"), hostKeyScript(dir, mode))
+		resolver, err := ssh.NewResolver(sshPath, configPath)
+		if err != nil {
+			t.Fatalf("NewResolver: %v", err)
+		}
+		return NewManagerWithSSH("/bin/sh", resolver), configPath
+	}
+
+	t.Run("approve", func(t *testing.T) {
+		mgr, configPath := newManager(t, "approve")
+		defer mgr.CloseAll()
+		info, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, "sftp")
+		if err != nil {
+			t.Fatalf("BeginHostKeyCheck: %v", err)
+		}
+		if info.JobID == "" || info.State != HostKeyStateChecking {
+			t.Fatalf("initial info = %+v", info)
+		}
+		pending := waitPendingJob(t, mgr, info.JobID, 5*time.Second)
+		if pending.SessionID != "" || pending.Operation != "sftp" || pending.JobID != info.JobID ||
+			pending.Fingerprint == "" || pending.Host == "" {
+			t.Fatalf("pending = %+v", pending)
+		}
+		if err := mgr.DecideHostKey(pending.RequestID, true); err != nil {
+			t.Fatalf("DecideHostKey: %v", err)
+		}
+		info = waitHostKeyJobState(t, mgr, info.JobID, HostKeyStateVerified, 5*time.Second)
+		if info.Error != "" {
+			t.Fatalf("verified info error = %q", info.Error)
+		}
+		waitPendingEmpty(t, mgr, 2*time.Second)
+		if _, err := os.Stat(filepath.Join(filepath.Dir(configPath), "session-started")); !os.IsNotExist(err) {
+			t.Fatalf("probe must not start actual ssh session; stat err=%v", err)
+		}
+	})
+
+	t.Run("reject", func(t *testing.T) {
+		mgr, configPath := newManager(t, "reject")
+		defer mgr.CloseAll()
+		info, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, "forward")
+		if err != nil {
+			t.Fatalf("BeginHostKeyCheck: %v", err)
+		}
+		pending := waitPendingJob(t, mgr, info.JobID, 5*time.Second)
+		if pending.Operation != "forward" {
+			t.Fatalf("pending operation = %q, want forward", pending.Operation)
+		}
+		if err := mgr.DecideHostKey(pending.RequestID, false); err != nil {
+			t.Fatalf("DecideHostKey: %v", err)
+		}
+		info = waitHostKeyJobState(t, mgr, info.JobID, HostKeyStateRejected, 5*time.Second)
+		if !strings.Contains(info.Error, "host key was not accepted") {
+			t.Fatalf("rejected error = %q", info.Error)
+		}
+		waitPendingEmpty(t, mgr, 2*time.Second)
+	})
+
+	t.Run("changed", func(t *testing.T) {
+		mgr, configPath := newManager(t, "changed")
+		defer mgr.CloseAll()
+		info, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, "sftp")
+		if err != nil {
+			t.Fatalf("BeginHostKeyCheck: %v", err)
+		}
+		info = waitHostKeyJobState(t, mgr, info.JobID, HostKeyStateChanged, 5*time.Second)
+		if !strings.Contains(info.Error, "REMOTE HOST IDENTIFICATION HAS CHANGED") {
+			t.Fatalf("changed error = %q", info.Error)
+		}
+	})
+
+	t.Run("validation", func(t *testing.T) {
+		mgr, configPath := newManager(t, "approve")
+		defer mgr.CloseAll()
+		if _, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, ""); !errors.Is(err, ErrInvalidHostKeyOperation) {
+			t.Fatalf("empty operation error = %v", err)
+		}
+		if _, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, "bad op"); !errors.Is(err, ErrInvalidHostKeyOperation) {
+			t.Fatalf("bad operation error = %v", err)
+		}
+		if _, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: filepath.Join(t.TempDir(), "missing")}, "sftp"); !errors.Is(err, ssh.ErrConfigNotFound) {
+			t.Fatalf("missing config error = %v", err)
+		}
+		if _, err := mgr.HostKeyCheckStatus("missing-job"); !errors.Is(err, ErrHostKeyCheckNotFound) {
+			t.Fatalf("missing job error = %v", err)
+		}
+	})
+
+	t.Run("close while pending", func(t *testing.T) {
+		mgr, configPath := newManager(t, "approve")
+		info, err := mgr.BeginHostKeyCheck(ssh.ResolveRequest{Target: "host.example", ConfigPath: configPath}, "sftp")
+		if err != nil {
+			t.Fatalf("BeginHostKeyCheck: %v", err)
+		}
+		waitPendingJob(t, mgr, info.JobID, 5*time.Second)
+		mgr.CloseAll()
+		if _, err := mgr.HostKeyCheckStatus(info.JobID); !errors.Is(err, ErrHostKeyCheckNotFound) {
+			t.Fatalf("status after CloseAll = %v, want ErrHostKeyCheckNotFound", err)
+		}
+		if got := mgr.PendingHostKeys(); len(got) != 0 {
+			t.Fatalf("pending after CloseAll = %+v", got)
+		}
+	})
 }

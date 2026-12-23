@@ -168,6 +168,9 @@ type OpenOptions struct {
 	// Secret 是调用方从系统凭据库读取的主机密码；仅用于独立 ssh 进程的 fd 3 askpass 注入，
 	// 不进入 argv、环境变量、日志或会话状态。ControlMaster 复用模式忽略该字段。
 	Secret string
+	// HostKeyPrompter 非空时，独立 ssh 进程启动前通过 Resolver.VerifyHostKey 校验主机密钥；
+	// ControlMaster 复用模式跳过（主连接已完成校验）。
+	HostKeyPrompter ssh.HostKeyPrompter
 }
 
 // Open 建立一条 SFTP 会话并返回会话信息。成功后 Home 为远端初始工作目录。
@@ -217,6 +220,11 @@ func (m *Manager) OpenWithOptions(ctx context.Context, req ssh.ResolveRequest, o
 		env = m.resolver.NonInteractiveEnvironment()
 	}
 	if mode == ModeProcess {
+		if options.HostKeyPrompter != nil {
+			if err := m.resolver.VerifyHostKey(ctx, req, options.HostKeyPrompter); err != nil {
+				return Info{}, err
+			}
+		}
 		args = standaloneArgs(configPath, configExists, req, useAskpass)
 	}
 

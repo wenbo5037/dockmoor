@@ -41,6 +41,12 @@ type SecretTunnelOpener interface {
 	OpenWithSecret(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (Tunnel, error)
 }
 
+// HostKeyAwareTunnelOpener 是可选扩展：隧道建立前先通过 prompter 完成主机密钥校验
+// （首次连接可由内核转发到 UI 确认）。生产实现 SSHTunnelOpener 支持该接口。
+type HostKeyAwareTunnelOpener interface {
+	OpenWithSecretAndPrompter(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string, prompter ssh.HostKeyPrompter) (Tunnel, error)
+}
+
 // SSHTunnelOpener 使用 internal/forward.Manager 为单个 VNC 会话建立独立本地转发。
 // 每个隧道拥有自己的 Manager 实例，因此不会出现在面向用户的 forward.list 中，
 // 也不会被用户误取消；会话关闭时一并撤销。
@@ -65,6 +71,12 @@ func (o *SSHTunnelOpener) Open(ctx context.Context, sshReq ssh.ResolveRequest, r
 // OpenWithSecret 在独立 SSH 进程回退时把已保存的 SSH 密码经 fd 3 askpass 注入；
 // 复用到已有 ControlMaster 时密码会被 forward.Manager 忽略。
 func (o *SSHTunnelOpener) OpenWithSecret(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (Tunnel, error) {
+	return o.OpenWithSecretAndPrompter(ctx, sshReq, remoteHost, remotePort, secret, nil)
+}
+
+// OpenWithSecretAndPrompter 在建立独立 SSH 隧道前先执行主机密钥校验；
+// prompter 为 nil 时仅依赖 StrictHostKeyChecking=yes（兼容旧调用方与测试）。
+func (o *SSHTunnelOpener) OpenWithSecretAndPrompter(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string, prompter ssh.HostKeyPrompter) (Tunnel, error) {
 	if o == nil || o.resolver == nil {
 		return nil, errors.New("vnc: ssh resolver is not available")
 	}
@@ -91,7 +103,7 @@ func (o *SSHTunnelOpener) OpenWithSecret(ctx context.Context, sshReq ssh.Resolve
 		ListenPort: localPort,
 		DestHost:   host,
 		DestPort:   port,
-	}, forward.CreateOptions{Secret: secret})
+	}, forward.CreateOptions{Secret: secret, HostKeyPrompter: prompter})
 	if err != nil {
 		mgr.Close()
 		return nil, fmt.Errorf("vnc: open SSH tunnel: %w", err)

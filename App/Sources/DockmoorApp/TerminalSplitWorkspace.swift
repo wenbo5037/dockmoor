@@ -248,11 +248,19 @@ private struct TerminalPaneContainerView: View {
             }
         case .connecting:
             if pane.kind.isVNC {
-                stateOverlayCard(
-                    title: "正在通过 SSH 隧道连接 \(pane.title)…",
-                    detail: "建立 SSH 本地转发，等待远端 VNC 认证与首帧画面",
-                    tint: theme.warning
-                )
+                if let prompt = pane.hostKeyPrompt {
+                    HostKeyPromptView(prompt: prompt) { accept in
+                        Task { @MainActor in
+                            await pane.respondHostKey(accept: accept)
+                        }
+                    }
+                } else {
+                    stateOverlayCard(
+                        title: "正在通过 SSH 隧道连接 \(pane.title)…",
+                        detail: "建立 SSH 本地转发，等待远端 VNC 认证与首帧画面",
+                        tint: theme.warning
+                    )
+                }
             } else if pane.kind.isRDP {
                 if let prompt = pane.rdpCertificatePrompt {
                     RDPCertificatePromptView(prompt: prompt) { accept in
@@ -490,7 +498,7 @@ private struct TerminalPaneContainerView: View {
 }
 
 /// 首次连接主机时的指纹确认浮层：用户必须明确接受或拒绝，接受后由系统 ssh 写入 known_hosts。
-private struct HostKeyPromptView: View {
+struct HostKeyPromptView: View {
     let prompt: RPCPendingHostKey
     let onDecision: (Bool) -> Void
 
