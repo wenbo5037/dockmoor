@@ -108,6 +108,13 @@ public struct RPCHost: Decodable, Sendable, Equatable, Identifiable {
     public let hostname: String
     public let port: Int
     public let username: String
+    public let rdpPort: Int
+    public let rdpUsername: String
+    public let rdpDomain: String
+    public let vncRemoteHost: String
+    public let vncRemotePort: Int
+    public let favorite: Bool
+    public let lastUsedAt: String
     public let groupId: Int64?
     public let tags: [String]
     public let notes: String
@@ -115,7 +122,11 @@ public struct RPCHost: Decodable, Sendable, Equatable, Identifiable {
     public let updatedAt: String
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, hostname, port, username, groupId, tags, notes, createdAt, updatedAt
+        case id, name, hostname, port, username
+        case rdpPort, rdpUsername, rdpDomain
+        case vncRemoteHost, vncRemotePort
+        case favorite, lastUsedAt
+        case groupId, tags, notes, createdAt, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -125,6 +136,13 @@ public struct RPCHost: Decodable, Sendable, Equatable, Identifiable {
         self.hostname = try container.decode(String.self, forKey: .hostname)
         self.port = try container.decodeIfPresent(Int.self, forKey: .port) ?? 22
         self.username = try container.decodeIfPresent(String.self, forKey: .username) ?? ""
+        self.rdpPort = try container.decodeIfPresent(Int.self, forKey: .rdpPort) ?? 3389
+        self.rdpUsername = try container.decodeIfPresent(String.self, forKey: .rdpUsername) ?? ""
+        self.rdpDomain = try container.decodeIfPresent(String.self, forKey: .rdpDomain) ?? ""
+        self.vncRemoteHost = try container.decodeIfPresent(String.self, forKey: .vncRemoteHost) ?? "127.0.0.1"
+        self.vncRemotePort = try container.decodeIfPresent(Int.self, forKey: .vncRemotePort) ?? 5900
+        self.favorite = try container.decodeIfPresent(Bool.self, forKey: .favorite) ?? false
+        self.lastUsedAt = try container.decodeIfPresent(String.self, forKey: .lastUsedAt) ?? ""
         self.groupId = try container.decodeIfPresent(Int64.self, forKey: .groupId)
         self.tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         self.notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""

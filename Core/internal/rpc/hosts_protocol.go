@@ -64,52 +64,81 @@ type HostGetParams struct {
 
 // HostCreateParams 是 host.create 请求参数。
 type HostCreateParams struct {
-	Name     string   `json:"name"`
-	Hostname string   `json:"hostname"`
-	Port     int      `json:"port,omitempty"`
-	Username string   `json:"username,omitempty"`
-	GroupID  *int64   `json:"groupId,omitempty"`
-	Tags     []string `json:"tags,omitempty"`
-	Notes    string   `json:"notes,omitempty"`
+	Name          string   `json:"name"`
+	Hostname      string   `json:"hostname"`
+	Port          int      `json:"port,omitempty"`
+	Username      string   `json:"username,omitempty"`
+	RDPPort       int      `json:"rdpPort,omitempty"`
+	RDPUsername   string   `json:"rdpUsername,omitempty"`
+	RDPDomain     string   `json:"rdpDomain,omitempty"`
+	VNCRemoteHost string   `json:"vncRemoteHost,omitempty"`
+	VNCRemotePort int      `json:"vncRemotePort,omitempty"`
+	Favorite      bool     `json:"favorite,omitempty"`
+	GroupID       *int64   `json:"groupId,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
+	Notes         string   `json:"notes,omitempty"`
 }
 
 func (p HostCreateParams) input() storage.HostInput {
 	return storage.HostInput{
-		Name:     p.Name,
-		Hostname: p.Hostname,
-		Port:     p.Port,
-		Username: p.Username,
-		GroupID:  p.GroupID,
-		Tags:     p.Tags,
-		Notes:    p.Notes,
+		Name:          p.Name,
+		Hostname:      p.Hostname,
+		Port:          p.Port,
+		Username:      p.Username,
+		RDPPort:       p.RDPPort,
+		RDPUsername:   p.RDPUsername,
+		RDPDomain:     p.RDPDomain,
+		VNCRemoteHost: p.VNCRemoteHost,
+		VNCRemotePort: p.VNCRemotePort,
+		Favorite:      p.Favorite,
+		GroupID:       p.GroupID,
+		Tags:          p.Tags,
+		Notes:         p.Notes,
 	}
 }
 
 // HostUpdateParams 是 host.update 请求参数。
 type HostUpdateParams struct {
-	ID       int64    `json:"id"`
-	Name     string   `json:"name"`
-	Hostname string   `json:"hostname"`
-	Port     int      `json:"port,omitempty"`
-	Username string   `json:"username,omitempty"`
-	GroupID  *int64   `json:"groupId,omitempty"`
-	Tags     []string `json:"tags,omitempty"`
-	Notes    string   `json:"notes,omitempty"`
+	ID            int64    `json:"id"`
+	Name          string   `json:"name"`
+	Hostname      string   `json:"hostname"`
+	Port          int      `json:"port,omitempty"`
+	Username      string   `json:"username,omitempty"`
+	RDPPort       int      `json:"rdpPort,omitempty"`
+	RDPUsername   string   `json:"rdpUsername,omitempty"`
+	RDPDomain     string   `json:"rdpDomain,omitempty"`
+	VNCRemoteHost string   `json:"vncRemoteHost,omitempty"`
+	VNCRemotePort int      `json:"vncRemotePort,omitempty"`
+	Favorite      bool     `json:"favorite,omitempty"`
+	GroupID       *int64   `json:"groupId,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
+	Notes         string   `json:"notes,omitempty"`
 }
 
 func (p HostUpdateParams) input() storage.HostInput {
 	return storage.HostInput{
-		Name:     p.Name,
-		Hostname: p.Hostname,
-		Port:     p.Port,
-		Username: p.Username,
-		GroupID:  p.GroupID,
-		Tags:     p.Tags,
-		Notes:    p.Notes,
+		Name:          p.Name,
+		Hostname:      p.Hostname,
+		Port:          p.Port,
+		Username:      p.Username,
+		RDPPort:       p.RDPPort,
+		RDPUsername:   p.RDPUsername,
+		RDPDomain:     p.RDPDomain,
+		VNCRemoteHost: p.VNCRemoteHost,
+		VNCRemotePort: p.VNCRemotePort,
+		Favorite:      p.Favorite,
+		GroupID:       p.GroupID,
+		Tags:          p.Tags,
+		Notes:         p.Notes,
 	}
 }
 
 // HostDeleteParams 是 host.delete 请求参数。
 type HostDeleteParams struct {
+	ID int64 `json:"id"`
+}
+
+// HostMarkUsedParams 是 host.markUsed 请求参数。
+type HostMarkUsedParams struct {
 	ID int64 `json:"id"`
 }

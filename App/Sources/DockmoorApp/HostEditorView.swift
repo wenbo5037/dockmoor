@@ -23,6 +23,7 @@ struct HostEditorSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: LayoutMetrics.spacingM) {
                     basicSection
+                    protocolSection
                     credentialSection
                     groupSection
                     tagsSection
@@ -139,6 +140,92 @@ struct HostEditorSheet: View {
             }
 
             Text(verbatim: "仅保存连接元数据；密码与私钥口令不会写入主机库。")
+                .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                .foregroundStyle(theme.textDisabled.color)
+        }
+    }
+
+    // MARK: - 多协议配置（RDP / VNC）
+
+    private var protocolSection: some View {
+        VStack(alignment: .leading, spacing: LayoutMetrics.spacingS) {
+            sectionTitle("协议配置（RDP / VNC）")
+
+            HStack(alignment: .top, spacing: LayoutMetrics.spacingS) {
+                field("RDP 端口", required: false) {
+                    TextField(
+                        "",
+                        text: Binding(get: { draft.rdpPortText }, set: { draft.rdpPortText = $0 }),
+                        prompt: Text(verbatim: "3389").foregroundStyle(theme.textDisabled.color)
+                    )
+                    .textFieldStyle(.plain)
+                    .font(.system(size: LayoutMetrics.fontSizeBody))
+                    .foregroundStyle(theme.textPrimary.color)
+                    .hostFieldBackground(theme: theme)
+                }
+                .frame(width: 110)
+                field("RDP 用户名", required: false) {
+                    TextField(
+                        "",
+                        text: Binding(get: { draft.rdpUsername }, set: { draft.rdpUsername = $0 }),
+                        prompt: Text(verbatim: "留空沿用 SSH 用户名").foregroundStyle(theme.textDisabled.color)
+                    )
+                    .textFieldStyle(.plain)
+                    .font(.system(size: LayoutMetrics.fontSizeBody))
+                    .foregroundStyle(theme.textPrimary.color)
+                    .hostFieldBackground(theme: theme)
+                }
+            }
+
+            field("RDP 域", required: false) {
+                TextField(
+                    "",
+                    text: Binding(get: { draft.rdpDomain }, set: { draft.rdpDomain = $0 }),
+                    prompt: Text(verbatim: "可选，例如 CORP").foregroundStyle(theme.textDisabled.color)
+                )
+                .textFieldStyle(.plain)
+                .font(.system(size: LayoutMetrics.fontSizeBody))
+                .foregroundStyle(theme.textPrimary.color)
+                .hostFieldBackground(theme: theme)
+            }
+
+            HStack(alignment: .top, spacing: LayoutMetrics.spacingS) {
+                field("VNC 远端主机", required: true) {
+                    TextField(
+                        "",
+                        text: Binding(get: { draft.vncRemoteHost }, set: { draft.vncRemoteHost = $0 }),
+                        prompt: Text(verbatim: "127.0.0.1").foregroundStyle(theme.textDisabled.color)
+                    )
+                    .textFieldStyle(.plain)
+                    .font(.system(size: LayoutMetrics.fontSizeBody))
+                    .foregroundStyle(theme.textPrimary.color)
+                    .hostFieldBackground(theme: theme)
+                }
+                field("VNC 远端端口", required: true) {
+                    TextField(
+                        "",
+                        text: Binding(get: { draft.vncRemotePortText }, set: { draft.vncRemotePortText = $0 }),
+                        prompt: Text(verbatim: "5900").foregroundStyle(theme.textDisabled.color)
+                    )
+                    .textFieldStyle(.plain)
+                    .font(.system(size: LayoutMetrics.fontSizeBody))
+                    .foregroundStyle(theme.textPrimary.color)
+                    .hostFieldBackground(theme: theme)
+                }
+                .frame(width: 110)
+            }
+
+            Toggle(
+                isOn: Binding(get: { draft.favorite }, set: { draft.favorite = $0 })
+            ) {
+                Text(verbatim: "收藏主机（列表中可标记/优先排序）")
+                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                    .foregroundStyle(theme.textSecondary.color)
+            }
+            .toggleStyle(.checkbox)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(verbatim: "SSH 端口/用户名用于终端、SFTP、端口转发与 VNC 的 SSH 隧道；VNC 远端目标为 SSH 主机侧可达地址。密码仍在下方按 SSH / RDP / VNC 用途分别保存。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
         }

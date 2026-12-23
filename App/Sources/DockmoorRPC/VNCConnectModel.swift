@@ -210,8 +210,9 @@ public final class VNCConnectDraft {
         sshTarget = host.hostname
         sshUser = host.username.trimmingCharacters(in: .whitespacesAndNewlines)
         sshPort = host.port > 0 ? host.port : Self.defaultSshPort
-        remoteHost = Self.defaultRemoteHost
-        remotePortText = String(Self.defaultRemotePort)
+        let savedRemoteHost = host.vncRemoteHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        remoteHost = savedRemoteHost.isEmpty ? Self.defaultRemoteHost : savedRemoteHost
+        remotePortText = String(host.vncRemotePort > 0 ? host.vncRemotePort : Self.defaultRemotePort)
         widthText = String(Self.defaultWidth)
         heightText = String(Self.defaultHeight)
         credentialConfigured = false

@@ -84,6 +84,7 @@ const (
 	MethodHostCreate             = "host.create"
 	MethodHostUpdate             = "host.update"
 	MethodHostDelete             = "host.delete"
+	MethodHostMarkUsed           = "host.markUsed"
 	MethodCredentialStatus       = "credential.status"
 	MethodCredentialSet          = "credential.set"
 	MethodCredentialDelete       = "credential.delete"

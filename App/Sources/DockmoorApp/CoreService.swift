@@ -406,6 +406,12 @@ final class CoreService {
         hostname: String,
         port: Int,
         username: String,
+        rdpPort: Int = 3389,
+        rdpUsername: String = "",
+        rdpDomain: String = "",
+        vncRemoteHost: String = "127.0.0.1",
+        vncRemotePort: Int = 5900,
+        favorite: Bool = false,
         groupID: Int64?,
         tags: [String],
         notes: String
@@ -418,6 +424,12 @@ final class CoreService {
             hostname: hostname,
             port: port,
             username: username,
+            rdpPort: rdpPort,
+            rdpUsername: rdpUsername,
+            rdpDomain: rdpDomain,
+            vncRemoteHost: vncRemoteHost,
+            vncRemotePort: vncRemotePort,
+            favorite: favorite,
             groupID: groupID,
             tags: tags,
             notes: notes
@@ -431,6 +443,12 @@ final class CoreService {
         hostname: String,
         port: Int,
         username: String,
+        rdpPort: Int = 3389,
+        rdpUsername: String = "",
+        rdpDomain: String = "",
+        vncRemoteHost: String = "127.0.0.1",
+        vncRemotePort: Int = 5900,
+        favorite: Bool = false,
         groupID: Int64?,
         tags: [String],
         notes: String
@@ -444,6 +462,12 @@ final class CoreService {
             hostname: hostname,
             port: port,
             username: username,
+            rdpPort: rdpPort,
+            rdpUsername: rdpUsername,
+            rdpDomain: rdpDomain,
+            vncRemoteHost: vncRemoteHost,
+            vncRemotePort: vncRemotePort,
+            favorite: favorite,
             groupID: groupID,
             tags: tags,
             notes: notes
@@ -456,6 +480,14 @@ final class CoreService {
             throw RPCClientError.notConnected
         }
         try await client.deleteHost(id: id)
+    }
+
+    /// 记录主机最近一次发起连接的时间。
+    func markHostUsed(_ id: Int64) async throws -> RPCHost {
+        guard let client else {
+            throw RPCClientError.notConnected
+        }
+        return try await client.markHostUsed(id: id)
     }
 
     /// 读取分组列表。

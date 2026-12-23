@@ -353,6 +353,7 @@ final class TerminalPane: Identifiable {
     func startSSH(core: CoreService, host: RPCHost) async {
         guard !isClosed else { return }
         self.core = core
+        Task { _ = try? await core.markHostUsed(host.id) }
         state = .connecting
         hostKeyPrompt = nil
 
@@ -426,6 +427,7 @@ final class TerminalPane: Identifiable {
     ) async {
         guard !isClosed else { return }
         self.core = core
+        Task { _ = try? await core.markHostUsed(host.id) }
         rdpResolution = resolution
         state = .connecting
         rdpCertificatePrompt = nil
@@ -437,10 +439,13 @@ final class TerminalPane: Identifiable {
         frameSurface.reset()
 
         do {
+            let rdpUser = host.rdpUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+            let fallbackUser = host.username.trimmingCharacters(in: .whitespacesAndNewlines)
             let info = try await core.createRDPSession(
                 target: host.hostname,
-                user: host.username.trimmingCharacters(in: .whitespacesAndNewlines),
+                user: rdpUser.isEmpty ? fallbackUser : rdpUser,
                 port: port,
+                domain: host.rdpDomain.trimmingCharacters(in: .whitespacesAndNewlines),
                 hostID: host.id,
                 resolution: resolution
             )
@@ -469,6 +474,7 @@ final class TerminalPane: Identifiable {
     func startVNC(core: CoreService, target: VNCConnectTarget) async {
         guard !isClosed else { return }
         self.core = core
+        Task { _ = try? await core.markHostUsed(target.hostID) }
         state = .connecting
         // 同一窗格重连时新会话帧序号从 1 重新开始：清空旧画面与序号，避免新帧被拒绝。
         frameSurface.reset()
@@ -1446,14 +1452,13 @@ final class TerminalSessionController {
         return tab
     }
 
-    /// 从主机库发起 RDP 会话并在新标签中打开。
-    /// 主机端口为默认 SSH 22 时自动改用 RDP 默认 3389，其余自定义端口原样沿用。
+    /// 从主机库发起 RDP 会话并在新标签中打开；使用主机保存的 RDP 端口/用户名/域配置。
     @discardableResult
     func openRDP(host: RPCHost, core: CoreService) -> TerminalTab {
         self.core = core
         let trimmedName = host.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = trimmedName.isEmpty ? host.hostname : trimmedName
-        let rdpPort = (host.port == 0 || host.port == 22) ? 3389 : host.port
+        let rdpPort = host.rdpPort > 0 ? host.rdpPort : 3389
         let tab = TerminalTab(
             kind: .rdp(hostID: host.id, hostName: title, target: host.hostname, port: rdpPort),
             title: title,

@@ -8,13 +8,15 @@ import (
 )
 
 const (
-	maxGroupNameRunes = 64
-	maxTagNameRunes   = 48
-	maxTagCount       = 32
-	maxHostNameRunes  = 128
-	maxHostnameRunes  = 255
-	maxUsernameRunes  = 128
-	maxNotesRunes     = 4096
+	maxGroupNameRunes  = 64
+	maxTagNameRunes    = 48
+	maxTagCount        = 32
+	maxHostNameRunes   = 128
+	maxHostnameRunes   = 255
+	maxUsernameRunes   = 128
+	maxDomainRunes     = 255
+	maxRemoteHostRunes = 255
+	maxNotesRunes      = 4096
 )
 
 func invalidf(format string, args ...any) error {
@@ -98,6 +100,45 @@ func normalizeHostInput(in HostInput) (HostInput, error) {
 	if err := validateNoWhitespace("username", out.Username, maxUsernameRunes); err != nil {
 		return HostInput{}, err
 	}
+
+	out.RDPPort = in.RDPPort
+	if out.RDPPort == 0 {
+		out.RDPPort = DefaultRDPPort
+	}
+	if out.RDPPort < 1 || out.RDPPort > 65535 {
+		return HostInput{}, invalidf("rdpPort must be between 1 and 65535")
+	}
+
+	out.RDPUsername = strings.TrimSpace(in.RDPUsername)
+	if err := validateNoWhitespace("rdpUsername", out.RDPUsername, maxUsernameRunes); err != nil {
+		return HostInput{}, err
+	}
+
+	out.RDPDomain = strings.TrimSpace(in.RDPDomain)
+	if err := validateNoWhitespace("rdpDomain", out.RDPDomain, maxDomainRunes); err != nil {
+		return HostInput{}, err
+	}
+
+	out.VNCRemoteHost = strings.TrimSpace(in.VNCRemoteHost)
+	if out.VNCRemoteHost == "" {
+		out.VNCRemoteHost = DefaultVNCRemoteHost
+	}
+	if strings.HasPrefix(out.VNCRemoteHost, "-") {
+		return HostInput{}, invalidf("vncRemoteHost must not start with '-'")
+	}
+	if err := validateNoWhitespace("vncRemoteHost", out.VNCRemoteHost, maxRemoteHostRunes); err != nil {
+		return HostInput{}, err
+	}
+
+	out.VNCRemotePort = in.VNCRemotePort
+	if out.VNCRemotePort == 0 {
+		out.VNCRemotePort = DefaultVNCRemotePort
+	}
+	if out.VNCRemotePort < 1 || out.VNCRemotePort > 65535 {
+		return HostInput{}, invalidf("vncRemotePort must be between 1 and 65535")
+	}
+
+	out.Favorite = in.Favorite
 
 	if in.GroupID != nil {
 		if *in.GroupID <= 0 {

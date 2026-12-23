@@ -241,6 +241,42 @@ struct VNCConnectTests {
         #expect(draft.makeTarget() == nil)
     }
 
+    @Test("主机多协议配置解码与 VNC 默认远端目标")
+    func hostProtocolProfileAndVNCConfigure() throws {
+        let json = """
+        {"id": 12, "name": "多协议", "hostname": "gw.lab", "port": 2222, "username": "alice",
+         "rdpPort": 13389, "rdpUsername": "administrator", "rdpDomain": "CORP",
+         "vncRemoteHost": "10.0.0.8", "vncRemotePort": 5901, "favorite": true, "lastUsedAt": "2026-12-23T00:00:00Z"}
+        """
+        let host = try JSONDecoder().decode(RPCHost.self, from: Data(json.utf8))
+        #expect(host.rdpPort == 13389)
+        #expect(host.rdpUsername == "administrator")
+        #expect(host.rdpDomain == "CORP")
+        #expect(host.vncRemoteHost == "10.0.0.8")
+        #expect(host.vncRemotePort == 5901)
+        #expect(host.favorite)
+        #expect(host.lastUsedAt == "2026-12-23T00:00:00Z")
+
+        let draft = VNCConnectDraft()
+        draft.configure(host: host)
+        #expect(draft.sshTarget == "gw.lab")
+        #expect(draft.sshPort == 2222)
+        #expect(draft.remoteHost == "10.0.0.8")
+        #expect(draft.remotePortText == "5901")
+        #expect(draft.makeTarget()?.remoteHost == "10.0.0.8")
+        #expect(draft.makeTarget()?.remotePort == 5901)
+
+        let legacyJSON = """
+        {"id": 13, "name": "旧记录", "hostname": "old.lab", "port": 22, "username": "bob"}
+        """
+        let legacy = try JSONDecoder().decode(RPCHost.self, from: Data(legacyJSON.utf8))
+        #expect(legacy.rdpPort == 3389)
+        #expect(legacy.rdpUsername.isEmpty && legacy.rdpDomain.isEmpty)
+        #expect(legacy.vncRemoteHost == "127.0.0.1")
+        #expect(legacy.vncRemotePort == 5900)
+        #expect(!legacy.favorite && legacy.lastUsedAt.isEmpty)
+    }
+
     @Test("失败提示映射保留内核错误码与原始原因")
     func failureMessages() {
         #expect(VNCFailureMessages.startFailure(RPCError(code: -32100, message: "VNC is not available")).contains("VNC 不可用"))

@@ -25,12 +25,23 @@ func (s *Store) CreateHost(in HostInput) (Host, error) {
 
 	now := nowUTC()
 	res, err := tx.Exec(
-		`INSERT INTO hosts(name, hostname, port, username, group_id, notes, created_at, updated_at)
-		 VALUES(?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO hosts(
+			name, hostname, port, username,
+			rdp_port, rdp_username, rdp_domain,
+			vnc_remote_host, vnc_remote_port, favorite,
+			group_id, notes, created_at, updated_at
+		 )
+		 VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		input.Name,
 		input.Hostname,
 		input.Port,
 		input.Username,
+		input.RDPPort,
+		input.RDPUsername,
+		input.RDPDomain,
+		input.VNCRemoteHost,
+		input.VNCRemotePort,
+		boolToInt(input.Favorite),
 		nullableInt64(input.GroupID),
 		input.Notes,
 		now,
@@ -54,16 +65,22 @@ func (s *Store) CreateHost(in HostInput) (Host, error) {
 		return Host{}, fmt.Errorf("storage: commit host: %w", err)
 	}
 	return Host{
-		ID:        id,
-		Name:      input.Name,
-		Hostname:  input.Hostname,
-		Port:      input.Port,
-		Username:  input.Username,
-		GroupID:   input.GroupID,
-		Tags:      tags,
-		Notes:     input.Notes,
-		CreatedAt: now,
-		UpdatedAt: now,
+		ID:            id,
+		Name:          input.Name,
+		Hostname:      input.Hostname,
+		Port:          input.Port,
+		Username:      input.Username,
+		RDPPort:       input.RDPPort,
+		RDPUsername:   input.RDPUsername,
+		RDPDomain:     input.RDPDomain,
+		VNCRemoteHost: input.VNCRemoteHost,
+		VNCRemotePort: input.VNCRemotePort,
+		Favorite:      input.Favorite,
+		GroupID:       input.GroupID,
+		Tags:          tags,
+		Notes:         input.Notes,
+		CreatedAt:     now,
+		UpdatedAt:     now,
 	}, nil
 }
 
@@ -96,12 +113,21 @@ func (s *Store) UpdateHost(id int64, in HostInput) (Host, error) {
 	now := nowUTC()
 	if _, err := tx.Exec(
 		`UPDATE hosts
-		 SET name = ?, hostname = ?, port = ?, username = ?, group_id = ?, notes = ?, updated_at = ?
+		 SET name = ?, hostname = ?, port = ?, username = ?,
+		     rdp_port = ?, rdp_username = ?, rdp_domain = ?,
+		     vnc_remote_host = ?, vnc_remote_port = ?, favorite = ?,
+		     group_id = ?, notes = ?, updated_at = ?
 		 WHERE id = ?`,
 		input.Name,
 		input.Hostname,
 		input.Port,
 		input.Username,
+		input.RDPPort,
+		input.RDPUsername,
+		input.RDPDomain,
+		input.VNCRemoteHost,
+		input.VNCRemotePort,
+		boolToInt(input.Favorite),
 		nullableInt64(input.GroupID),
 		input.Notes,
 		now,
@@ -120,16 +146,22 @@ func (s *Store) UpdateHost(id int64, in HostInput) (Host, error) {
 		return Host{}, fmt.Errorf("storage: commit host: %w", err)
 	}
 	return Host{
-		ID:        id,
-		Name:      input.Name,
-		Hostname:  input.Hostname,
-		Port:      input.Port,
-		Username:  input.Username,
-		GroupID:   input.GroupID,
-		Tags:      tags,
-		Notes:     input.Notes,
-		CreatedAt: createdAt,
-		UpdatedAt: now,
+		ID:            id,
+		Name:          input.Name,
+		Hostname:      input.Hostname,
+		Port:          input.Port,
+		Username:      input.Username,
+		RDPPort:       input.RDPPort,
+		RDPUsername:   input.RDPUsername,
+		RDPDomain:     input.RDPDomain,
+		VNCRemoteHost: input.VNCRemoteHost,
+		VNCRemotePort: input.VNCRemotePort,
+		Favorite:      input.Favorite,
+		GroupID:       input.GroupID,
+		Tags:          tags,
+		Notes:         input.Notes,
+		CreatedAt:     createdAt,
+		UpdatedAt:     now,
 	}, nil
 }
 
@@ -158,8 +190,7 @@ func (s *Store) GetHost(id int64) (Host, error) {
 		return Host{}, err
 	}
 	row := s.db.QueryRow(
-		`SELECT id, name, hostname, port, username, group_id, notes, created_at, updated_at
-		 FROM hosts WHERE id = ?`,
+		`SELECT `+hostSelectColumns+` FROM hosts WHERE id = ?`,
 		id,
 	)
 	host, err := scanHost(row)
@@ -217,7 +248,7 @@ func (s *Store) ListHosts(query HostQuery) ([]Host, error) {
 	}
 
 	var builder strings.Builder
-	builder.WriteString(`SELECT h.id, h.name, h.hostname, h.port, h.username, h.group_id, h.notes, h.created_at, h.updated_at FROM hosts h`)
+	builder.WriteString(`SELECT ` + hostSelectColumnsAliased + ` FROM hosts h`)
 	if len(clauses) > 0 {
 		builder.WriteString(` WHERE `)
 		builder.WriteString(strings.Join(clauses, ` AND `))
@@ -322,10 +353,19 @@ type rowScanner interface {
 	Scan(dest ...any) error
 }
 
+const hostSelectColumns = `id, name, hostname, port, username,
+	rdp_port, rdp_username, rdp_domain, vnc_remote_host, vnc_remote_port,
+	favorite, last_used_at, group_id, notes, created_at, updated_at`
+
+const hostSelectColumnsAliased = `h.id, h.name, h.hostname, h.port, h.username,
+	h.rdp_port, h.rdp_username, h.rdp_domain, h.vnc_remote_host, h.vnc_remote_port,
+	h.favorite, h.last_used_at, h.group_id, h.notes, h.created_at, h.updated_at`
+
 func scanHost(scanner rowScanner) (Host, error) {
 	var (
-		h       Host
-		groupID sql.NullInt64
+		h        Host
+		groupID  sql.NullInt64
+		favorite int
 	)
 	if err := scanner.Scan(
 		&h.ID,
@@ -333,6 +373,13 @@ func scanHost(scanner rowScanner) (Host, error) {
 		&h.Hostname,
 		&h.Port,
 		&h.Username,
+		&h.RDPPort,
+		&h.RDPUsername,
+		&h.RDPDomain,
+		&h.VNCRemoteHost,
+		&h.VNCRemotePort,
+		&favorite,
+		&h.LastUsedAt,
 		&groupID,
 		&h.Notes,
 		&h.CreatedAt,
@@ -344,8 +391,28 @@ func scanHost(scanner rowScanner) (Host, error) {
 		id := groupID.Int64
 		h.GroupID = &id
 	}
+	h.Favorite = favorite != 0
 	h.Tags = make([]string, 0)
 	return h, nil
+}
+
+// MarkHostUsed 记录主机最近一次实际发起连接的时间（仅更新 last_used_at）。
+func (s *Store) MarkHostUsed(id int64) error {
+	if err := validatePositiveID("id", id); err != nil {
+		return err
+	}
+	res, err := s.db.Exec(`UPDATE hosts SET last_used_at = ? WHERE id = ?`, nowUTC(), id)
+	if err != nil {
+		return fmt.Errorf("storage: mark host used: %w", err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("storage: mark host used rows: %w", err)
+	}
+	if affected == 0 {
+		return ErrHostNotFound
+	}
+	return nil
 }
 
 func ensureGroupExistsTx(tx *sql.Tx, groupID *int64) error {
@@ -442,8 +509,12 @@ func hostOrderColumn(sortBy string) (string, error) {
 		return "h.created_at", nil
 	case "updatedat":
 		return "h.updated_at", nil
+	case "favorite":
+		return "h.favorite", nil
+	case "lastusedat":
+		return "h.last_used_at", nil
 	default:
-		return "", invalidf("unsupported sortBy %q (want name, hostname, username, createdAt or updatedAt)", sortBy)
+		return "", invalidf("unsupported sortBy %q (want name, hostname, username, createdAt, updatedAt, favorite or lastUsedAt)", sortBy)
 	}
 }
 
@@ -478,4 +549,11 @@ func nullableInt64(value *int64) any {
 		return nil
 	}
 	return *value
+}
+
+func boolToInt(value bool) int {
+	if value {
+		return 1
+	}
+	return 0
 }

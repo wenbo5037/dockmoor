@@ -23,6 +23,8 @@ enum HostSortField: String, CaseIterable, Identifiable {
     case name
     case hostname
     case username
+    case favorite
+    case lastUsedAt
     case updatedAt
 
     var id: String { rawValue }
@@ -32,6 +34,8 @@ enum HostSortField: String, CaseIterable, Identifiable {
         case .name: return "名称"
         case .hostname: return "主机名"
         case .username: return "用户名"
+        case .favorite: return "收藏"
+        case .lastUsedAt: return "最近使用"
         case .updatedAt: return "最近更新"
         }
     }
@@ -99,6 +103,12 @@ final class HostEditorDraft: Identifiable {
     var hostname: String
     var portText: String
     var username: String
+    var rdpPortText: String
+    var rdpUsername: String
+    var rdpDomain: String
+    var vncRemoteHost: String
+    var vncRemotePortText: String
+    var favorite: Bool
     var groupID: Int64?
     var selectedTags: [String]
     var tagInput: String
@@ -126,6 +136,12 @@ final class HostEditorDraft: Identifiable {
         self.hostname = host?.hostname ?? ""
         self.portText = host.map { String($0.port) } ?? "22"
         self.username = host?.username ?? ""
+        self.rdpPortText = host.map { String($0.rdpPort) } ?? "3389"
+        self.rdpUsername = host?.rdpUsername ?? ""
+        self.rdpDomain = host?.rdpDomain ?? ""
+        self.vncRemoteHost = host?.vncRemoteHost ?? "127.0.0.1"
+        self.vncRemotePortText = host.map { String($0.vncRemotePort) } ?? "5900"
+        self.favorite = host?.favorite ?? false
         self.groupID = host?.groupId
         self.selectedTags = host?.tags ?? []
         self.tagInput = ""
@@ -454,6 +470,39 @@ final class HostListController {
             draft.errorMessage = "用户名不能包含空白字符"
             return
         }
+        let rdpPortText = draft.rdpPortText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let rdpPort = Int(rdpPortText), (1...65535).contains(rdpPort) else {
+            draft.errorMessage = "RDP 端口必须为 1–65535 的整数"
+            return
+        }
+        let rdpUsername = draft.rdpUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !rdpUsername.contains(where: { $0.isWhitespace }) else {
+            draft.errorMessage = "RDP 用户名不能包含空白字符"
+            return
+        }
+        let rdpDomain = draft.rdpDomain.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !rdpDomain.contains(where: { $0.isWhitespace }) else {
+            draft.errorMessage = "RDP 域不能包含空白字符"
+            return
+        }
+        let vncRemoteHost = draft.vncRemoteHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !vncRemoteHost.isEmpty else {
+            draft.errorMessage = "VNC 远端主机不能为空"
+            return
+        }
+        guard vncRemoteHost.utf8.count <= 255,
+              !vncRemoteHost.hasPrefix("-"),
+              !vncRemoteHost.contains(where: { $0.isWhitespace || $0.isControlCharacter }),
+              !vncRemoteHost.contains("/"), !vncRemoteHost.contains("\\"), !vncRemoteHost.contains("@")
+        else {
+            draft.errorMessage = "VNC 远端主机格式无效（不能以 - 开头，不能含空白或 / \\ @）"
+            return
+        }
+        let vncRemotePortText = draft.vncRemotePortText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let vncRemotePort = Int(vncRemotePortText), (1...65535).contains(vncRemotePort) else {
+            draft.errorMessage = "VNC 远端端口必须为 1–65535 的整数"
+            return
+        }
         let tags = draft.resolvedTags()
         let notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -469,6 +518,12 @@ final class HostListController {
                     hostname: hostname,
                     port: port,
                     username: username,
+                    rdpPort: rdpPort,
+                    rdpUsername: rdpUsername,
+                    rdpDomain: rdpDomain,
+                    vncRemoteHost: vncRemoteHost,
+                    vncRemotePort: vncRemotePort,
+                    favorite: draft.favorite,
                     groupID: draft.groupID,
                     tags: tags,
                     notes: notes
@@ -479,6 +534,12 @@ final class HostListController {
                     hostname: hostname,
                     port: port,
                     username: username,
+                    rdpPort: rdpPort,
+                    rdpUsername: rdpUsername,
+                    rdpDomain: rdpDomain,
+                    vncRemoteHost: vncRemoteHost,
+                    vncRemotePort: vncRemotePort,
+                    favorite: draft.favorite,
                     groupID: draft.groupID,
                     tags: tags,
                     notes: notes
@@ -732,5 +793,12 @@ final class HostListController {
         alert.informativeText = message
         alert.addButton(withTitle: "好")
         alert.runModal()
+    }
+}
+
+private extension Character {
+    var isControlCharacter: Bool {
+        guard let scalar = unicodeScalars.first, unicodeScalars.count == 1 else { return false }
+        return scalar.value < 0x20 || scalar.value == 0x7F
     }
 }

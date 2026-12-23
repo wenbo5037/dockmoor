@@ -97,6 +97,21 @@ var migrations = []migration{
 			`ALTER TABLE sftp_transfers ADD COLUMN target TEXT NOT NULL DEFAULT ''`,
 		},
 	},
+	{
+		version: 4,
+		name:    "host_protocol_profiles",
+		statements: []string{
+			`ALTER TABLE hosts ADD COLUMN rdp_port INTEGER NOT NULL DEFAULT 3389 CHECK (rdp_port BETWEEN 1 AND 65535)`,
+			`ALTER TABLE hosts ADD COLUMN rdp_username TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE hosts ADD COLUMN rdp_domain TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE hosts ADD COLUMN vnc_remote_host TEXT NOT NULL DEFAULT '127.0.0.1'`,
+			`ALTER TABLE hosts ADD COLUMN vnc_remote_port INTEGER NOT NULL DEFAULT 5900 CHECK (vnc_remote_port BETWEEN 1 AND 65535)`,
+			`ALTER TABLE hosts ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0 CHECK (favorite IN (0, 1))`,
+			`ALTER TABLE hosts ADD COLUMN last_used_at TEXT NOT NULL DEFAULT ''`,
+			// 旧版 RDP 入口在 SSH 端口不是 22 时直接沿用 host.port；迁移时保留这一历史行为。
+			`UPDATE hosts SET rdp_port = CASE WHEN port <> 22 THEN port ELSE 3389 END`,
+		},
+	},
 }
 
 // Open 打开（不存在则创建）主机库，收紧目录与文件权限并执行未应用的迁移。

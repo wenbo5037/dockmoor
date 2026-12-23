@@ -12,7 +12,7 @@ import "errors"
 
 const (
 	// CurrentSchemaVersion 是当前代码支持的最高数据库 schema 版本。
-	CurrentSchemaVersion = 3
+	CurrentSchemaVersion = 4
 )
 
 var (
@@ -33,6 +33,13 @@ var (
 // DefaultSSHPort 是新建主机未显式指定端口时的默认 SSH 端口。
 const DefaultSSHPort = 22
 
+// 多协议连接默认值；主机库只保存元数据，不保存任何凭据。
+const (
+	DefaultRDPPort       = 3389
+	DefaultVNCRemoteHost = "127.0.0.1"
+	DefaultVNCRemotePort = 5900
+)
+
 // Group 是主机分组。
 type Group struct {
 	ID        int64  `json:"id"`
@@ -52,16 +59,23 @@ type Tag struct {
 
 // Host 是主机库中的一台主机（只含连接元数据，不含任何密码或凭据）。
 type Host struct {
-	ID        int64    `json:"id"`
-	Name      string   `json:"name"`
-	Hostname  string   `json:"hostname"`
-	Port      int      `json:"port"`
-	Username  string   `json:"username"`
-	GroupID   *int64   `json:"groupId"`
-	Tags      []string `json:"tags"`
-	Notes     string   `json:"notes"`
-	CreatedAt string   `json:"createdAt"`
-	UpdatedAt string   `json:"updatedAt"`
+	ID            int64    `json:"id"`
+	Name          string   `json:"name"`
+	Hostname      string   `json:"hostname"`
+	Port          int      `json:"port"`
+	Username      string   `json:"username"`
+	RDPPort       int      `json:"rdpPort"`
+	RDPUsername   string   `json:"rdpUsername"`
+	RDPDomain     string   `json:"rdpDomain"`
+	VNCRemoteHost string   `json:"vncRemoteHost"`
+	VNCRemotePort int      `json:"vncRemotePort"`
+	Favorite      bool     `json:"favorite"`
+	LastUsedAt    string   `json:"lastUsedAt"`
+	GroupID       *int64   `json:"groupId"`
+	Tags          []string `json:"tags"`
+	Notes         string   `json:"notes"`
+	CreatedAt     string   `json:"createdAt"`
+	UpdatedAt     string   `json:"updatedAt"`
 }
 
 // HostInput 是创建或更新主机时的输入。
@@ -69,13 +83,19 @@ type Host struct {
 // Port 为 0 时使用默认 22；GroupID 为 nil 表示未分组；
 // Tags 传入标签名列表，不存在的标签会自动创建，未列出的旧关联会被移除。
 type HostInput struct {
-	Name     string   `json:"name"`
-	Hostname string   `json:"hostname"`
-	Port     int      `json:"port,omitempty"`
-	Username string   `json:"username,omitempty"`
-	GroupID  *int64   `json:"groupId,omitempty"`
-	Tags     []string `json:"tags,omitempty"`
-	Notes    string   `json:"notes,omitempty"`
+	Name          string   `json:"name"`
+	Hostname      string   `json:"hostname"`
+	Port          int      `json:"port,omitempty"`
+	Username      string   `json:"username,omitempty"`
+	RDPPort       int      `json:"rdpPort,omitempty"`
+	RDPUsername   string   `json:"rdpUsername,omitempty"`
+	RDPDomain     string   `json:"rdpDomain,omitempty"`
+	VNCRemoteHost string   `json:"vncRemoteHost,omitempty"`
+	VNCRemotePort int      `json:"vncRemotePort,omitempty"`
+	Favorite      bool     `json:"favorite,omitempty"`
+	GroupID       *int64   `json:"groupId,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
+	Notes         string   `json:"notes,omitempty"`
 }
 
 // HostQuery 是主机列表的搜索、过滤与排序参数。

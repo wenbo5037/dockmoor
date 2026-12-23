@@ -94,7 +94,10 @@ func TestOpenCreatesPrivateDatabaseAndSchema(t *testing.T) {
 	forbidden := []string{"password", "passwd", "secret", "passphrase", "token", "privatekey", "private_key"}
 	tables := map[string][]string{
 		"hosts": {
-			"id", "name", "hostname", "port", "username", "group_id", "notes", "created_at", "updated_at",
+			"id", "name", "hostname", "port", "username",
+			"rdp_port", "rdp_username", "rdp_domain",
+			"vnc_remote_host", "vnc_remote_port", "favorite", "last_used_at",
+			"group_id", "notes", "created_at", "updated_at",
 		},
 		"host_groups": {"id", "name", "created_at", "updated_at"},
 		"tags":        {"id", "name", "created_at"},
@@ -126,11 +129,14 @@ func TestOpenCreatesPrivateDatabaseAndSchema(t *testing.T) {
 
 	var appliedName string
 	var appliedCount int
-	if err := store.db.QueryRow(`SELECT COUNT(*), MAX(name) FROM schema_migrations`).Scan(&appliedCount, &appliedName); err != nil {
+	if err := store.db.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&appliedCount); err != nil {
 		t.Fatalf("read schema_migrations: %v", err)
 	}
 	if appliedCount != len(migrations) {
 		t.Fatalf("schema_migrations count = %d, want %d", appliedCount, len(migrations))
+	}
+	if err := store.db.QueryRow(`SELECT name FROM schema_migrations ORDER BY version DESC LIMIT 1`).Scan(&appliedName); err != nil {
+		t.Fatalf("read latest migration: %v", err)
 	}
 	if appliedName != migrations[len(migrations)-1].name {
 		t.Fatalf("migration name = %q, want %q", appliedName, migrations[len(migrations)-1].name)
@@ -758,4 +764,190 @@ func TestConcurrentHostWrites(t *testing.T) {
 
 func ptrInt64(v int64) *int64 {
 	return &v
+}
+
+func TestHostProtocolProfilesDefaultsValidationAndUpdate(t *testing.T) {
+	store := openTestStore(t)
+
+	host, err := store.CreateHost(HostInput{Name: "默认主机", Hostname: "default.example.com"})
+	if err != nil {
+		t.Fatalf("CreateHost defaults: %v", err)
+	}
+	if host.RDPPort != DefaultRDPPort || host.RDPUsername != "" || host.RDPDomain != "" ||
+		host.VNCRemoteHost != DefaultVNCRemoteHost || host.VNCRemotePort != DefaultVNCRemotePort ||
+		host.Favorite || host.LastUsedAt != "" {
+		t.Fatalf("unexpected default protocol profile: %+v", host)
+	}
+
+	host, err = store.CreateHost(HostInput{
+		Name:          "多协议主机",
+		Hostname:      "multi.example.com",
+		Port:          2222,
+		Username:      "deploy",
+		RDPPort:       13389,
+		RDPUsername:   "administrator",
+		RDPDomain:     "CORP",
+		VNCRemoteHost: "10.0.0.5",
+		VNCRemotePort: 5901,
+		Favorite:      true,
+	})
+	if err != nil {
+		t.Fatalf("CreateHost custom: %v", err)
+	}
+	if host.RDPPort != 13389 || host.RDPUsername != "administrator" || host.RDPDomain != "CORP" ||
+		host.VNCRemoteHost != "10.0.0.5" || host.VNCRemotePort != 5901 || !host.Favorite {
+		t.Fatalf("unexpected custom protocol profile: %+v", host)
+	}
+	got, err := store.GetHost(host.ID)
+	if err != nil {
+		t.Fatalf("GetHost: %v", err)
+	}
+	if got.RDPPort != 13389 || got.RDPDomain != "CORP" || !got.Favorite {
+		t.Fatalf("GetHost profile mismatch: %+v", got)
+	}
+
+	// 更新时空值/零值回落默认；布尔与自定义字段整体替换。
+	reset, err := store.UpdateHost(host.ID, HostInput{
+		Name: "多协议主机", Hostname: "multi.example.com", Port: 2222, Username: "deploy",
+		RDPPort: 0, RDPUsername: "", RDPDomain: "", VNCRemoteHost: "", VNCRemotePort: 0, Favorite: false,
+	})
+	if err != nil {
+		t.Fatalf("UpdateHost reset: %v", err)
+	}
+	if reset.RDPPort != DefaultRDPPort || reset.RDPUsername != "" || reset.RDPDomain != "" ||
+		reset.VNCRemoteHost != DefaultVNCRemoteHost || reset.VNCRemotePort != DefaultVNCRemotePort || reset.Favorite {
+		t.Fatalf("reset profile = %+v", reset)
+	}
+
+	invalid := []HostInput{
+		{Name: "bad", Hostname: "x.example.com", RDPPort: -1},
+		{Name: "bad", Hostname: "x.example.com", RDPPort: 65536},
+		{Name: "bad", Hostname: "x.example.com", RDPUsername: "bad user"},
+		{Name: "bad", Hostname: "x.example.com", RDPDomain: "bad domain"},
+		{Name: "bad", Hostname: "x.example.com", VNCRemoteHost: "bad host"},
+		{Name: "bad", Hostname: "x.example.com", VNCRemoteHost: "-oProxyCommand=evil"},
+		{Name: "bad", Hostname: "x.example.com", VNCRemotePort: -1},
+		{Name: "bad", Hostname: "x.example.com", VNCRemotePort: 65536},
+	}
+	for _, in := range invalid {
+		if _, err := store.CreateHost(in); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("CreateHost(%+v) error = %v, want ErrInvalidInput", in, err)
+		}
+	}
+}
+
+func TestMarkHostUsedFavoriteAndProtocolSort(t *testing.T) {
+	store := openTestStore(t)
+	alpha, err := store.CreateHost(HostInput{Name: "Alpha", Hostname: "alpha.example.com"})
+	if err != nil {
+		t.Fatalf("CreateHost alpha: %v", err)
+	}
+	beta, err := store.CreateHost(HostInput{Name: "Beta", Hostname: "beta.example.com"})
+	if err != nil {
+		t.Fatalf("CreateHost beta: %v", err)
+	}
+	if _, err := store.UpdateHost(beta.ID, HostInput{
+		Name: "Beta", Hostname: "beta.example.com", RDPPort: 13389, VNCRemoteHost: "10.0.0.9", Favorite: true,
+	}); err != nil {
+		t.Fatalf("UpdateHost beta: %v", err)
+	}
+	if err := store.MarkHostUsed(alpha.ID); err != nil {
+		t.Fatalf("MarkHostUsed: %v", err)
+	}
+	got, err := store.GetHost(alpha.ID)
+	if err != nil {
+		t.Fatalf("GetHost alpha: %v", err)
+	}
+	if got.LastUsedAt == "" {
+		t.Fatal("lastUsedAt not set by MarkHostUsed")
+	}
+	if err := store.MarkHostUsed(9999); !errors.Is(err, ErrHostNotFound) {
+		t.Fatalf("MarkHostUsed missing error = %v, want ErrHostNotFound", err)
+	}
+	if err := store.MarkHostUsed(0); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("MarkHostUsed zero error = %v, want ErrInvalidInput", err)
+	}
+
+	recent, err := store.ListHosts(HostQuery{SortBy: "lastUsedAt", SortDir: "desc"})
+	if err != nil {
+		t.Fatalf("ListHosts lastUsedAt: %v", err)
+	}
+	if len(recent) != 2 || recent[0].ID != alpha.ID {
+		t.Fatalf("lastUsedAt desc = %+v", recent)
+	}
+	favorites, err := store.ListHosts(HostQuery{SortBy: "favorite", SortDir: "desc"})
+	if err != nil {
+		t.Fatalf("ListHosts favorite: %v", err)
+	}
+	if len(favorites) != 2 || favorites[0].ID != beta.ID {
+		t.Fatalf("favorite desc = %+v", favorites)
+	}
+	// 列表扫描也包含完整协议字段。
+	if favorites[0].RDPPort != 13389 || favorites[0].VNCRemoteHost != "10.0.0.9" || !favorites[0].Favorite {
+		t.Fatalf("ListHosts protocol fields = %+v", favorites[0])
+	}
+}
+
+func TestMigrationV3ToV4PreservesHostsAndRDPPort(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "legacy")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatalf("Mkdir: %v", err)
+	}
+	path := filepath.Join(dir, "hosts.db")
+	raw, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatalf("open raw: %v", err)
+	}
+	if _, err := raw.Exec(`CREATE TABLE schema_migrations (
+		version INTEGER PRIMARY KEY,
+		name TEXT NOT NULL,
+		applied_at TEXT NOT NULL
+	)`); err != nil {
+		t.Fatalf("create schema_migrations: %v", err)
+	}
+	for _, m := range migrations[:3] {
+		for _, statement := range m.statements {
+			if _, err := raw.Exec(statement); err != nil {
+				t.Fatalf("legacy migration %d: %v", m.version, err)
+			}
+		}
+		if _, err := raw.Exec(`INSERT INTO schema_migrations(version, name, applied_at) VALUES(?, ?, ?)`, m.version, m.name, nowUTC()); err != nil {
+			t.Fatalf("record legacy migration %d: %v", m.version, err)
+		}
+	}
+	now := nowUTC()
+	if _, err := raw.Exec(`INSERT INTO hosts(id, name, hostname, port, username, notes, created_at, updated_at) VALUES(1, 'SSH22', 'a.example.com', 22, 'u', '', ?, ?)`, now, now); err != nil {
+		t.Fatalf("insert legacy host 1: %v", err)
+	}
+	if _, err := raw.Exec(`INSERT INTO hosts(id, name, hostname, port, username, notes, created_at, updated_at) VALUES(2, 'Custom', 'b.example.com', 2222, 'u', '', ?, ?)`, now, now); err != nil {
+		t.Fatalf("insert legacy host 2: %v", err)
+	}
+	if err := raw.Close(); err != nil {
+		t.Fatalf("close raw: %v", err)
+	}
+
+	store, err := Open(path)
+	if err != nil {
+		t.Fatalf("Open legacy db: %v", err)
+	}
+	defer store.Close()
+	version, err := store.SchemaVersion()
+	if err != nil || version != CurrentSchemaVersion {
+		t.Fatalf("schema version = (%d, %v), want %d", version, err, CurrentSchemaVersion)
+	}
+	a, err := store.GetHost(1)
+	if err != nil {
+		t.Fatalf("GetHost 1: %v", err)
+	}
+	if a.RDPPort != DefaultRDPPort || a.VNCRemoteHost != DefaultVNCRemoteHost || a.VNCRemotePort != DefaultVNCRemotePort {
+		t.Fatalf("host 1 migrated profile = %+v", a)
+	}
+	b, err := store.GetHost(2)
+	if err != nil {
+		t.Fatalf("GetHost 2: %v", err)
+	}
+	// 旧版 RDP 端口回退规则：SSH 非 22 时沿用 host.port。
+	if b.RDPPort != 2222 {
+		t.Fatalf("host 2 rdpPort = %d, want 2222 (legacy fallback preserved)", b.RDPPort)
+	}
 }

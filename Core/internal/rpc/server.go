@@ -423,6 +423,8 @@ func (s *Server) handleLine(line []byte, state *connState) (*Response, bool) {
 		return respond(s.handleHostUpdate(req)), false
 	case MethodHostDelete:
 		return respond(s.handleHostDelete(req)), false
+	case MethodHostMarkUsed:
+		return respond(s.handleHostMarkUsed(req)), false
 	case MethodCredentialStatus:
 		return respond(s.handleCredentialStatus(req)), false
 	case MethodCredentialSet:

@@ -531,6 +531,11 @@ private struct HostRowView: View {
 
     private var helpText: String {
         var parts = [secondaryText]
+        parts.append("RDP：\(host.hostname):\(host.rdpPort)" + (host.rdpDomain.isEmpty ? "" : "（域 \(host.rdpDomain)）"))
+        parts.append("VNC：\(host.vncRemoteHost):\(host.vncRemotePort)（经 SSH 隧道）")
+        if host.favorite {
+            parts.append("已收藏")
+        }
         if !host.tags.isEmpty {
             parts.append("标签：" + host.tags.joined(separator: "、"))
         }
@@ -551,10 +556,17 @@ private struct HostRowView: View {
                     in: RoundedRectangle(cornerRadius: 4)
                 )
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: host.name)
-                    .font(.system(size: LayoutMetrics.fontSizeBody))
-                    .foregroundStyle(primaryColor.color)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(verbatim: host.name)
+                        .font(.system(size: LayoutMetrics.fontSizeBody))
+                        .foregroundStyle(primaryColor.color)
+                        .lineLimit(1)
+                    if host.favorite {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(theme.focusBorder.color)
+                    }
+                }
                 Text(verbatim: secondaryText)
                     .font(.system(size: LayoutMetrics.fontSizeSecondary))
                     .foregroundStyle(secondaryColor.color)

@@ -229,3 +229,21 @@ func storageErrorCode(err error) int {
 		return CodeInternalError
 	}
 }
+
+func (s *Server) handleHostMarkUsed(req Request) *Response {
+	if s.hosts == nil {
+		return errorResponse(req.ID, CodeInternalError, "host library is not available")
+	}
+	var params HostMarkUsedParams
+	if err := decodeParams(req.Params, &params); err != nil {
+		return errorResponse(req.ID, CodeInvalidParams, "invalid host.markUsed params")
+	}
+	if err := s.hosts.MarkHostUsed(params.ID); err != nil {
+		return s.storageErrorResponse(req.ID, err)
+	}
+	host, err := s.hosts.GetHost(params.ID)
+	if err != nil {
+		return s.storageErrorResponse(req.ID, err)
+	}
+	return resultResponse(req.ID, host)
+}

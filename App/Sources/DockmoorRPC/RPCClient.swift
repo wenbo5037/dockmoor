@@ -531,12 +531,21 @@ public actor RPCClient {
         let hostname: String
         let port: Int
         let username: String?
+        let rdpPort: Int
+        let rdpUsername: String?
+        let rdpDomain: String?
+        let vncRemoteHost: String?
+        let vncRemotePort: Int
+        let favorite: Bool
         let groupId: Int64?
         let tags: [String]
         let notes: String?
 
         enum CodingKeys: String, CodingKey {
-            case name, hostname, port, username, groupId, tags, notes
+            case name, hostname, port, username
+            case rdpPort, rdpUsername, rdpDomain
+            case vncRemoteHost, vncRemotePort
+            case favorite, groupId, tags, notes
         }
 
         func encode(to encoder: Encoder) throws {
@@ -547,6 +556,18 @@ public actor RPCClient {
             if let username, !username.isEmpty {
                 try container.encode(username, forKey: .username)
             }
+            try container.encode(rdpPort, forKey: .rdpPort)
+            if let rdpUsername, !rdpUsername.isEmpty {
+                try container.encode(rdpUsername, forKey: .rdpUsername)
+            }
+            if let rdpDomain, !rdpDomain.isEmpty {
+                try container.encode(rdpDomain, forKey: .rdpDomain)
+            }
+            if let vncRemoteHost, !vncRemoteHost.isEmpty {
+                try container.encode(vncRemoteHost, forKey: .vncRemoteHost)
+            }
+            try container.encode(vncRemotePort, forKey: .vncRemotePort)
+            try container.encode(favorite, forKey: .favorite)
             if let groupId {
                 try container.encode(groupId, forKey: .groupId)
             }
@@ -563,6 +584,12 @@ public actor RPCClient {
         hostname: String,
         port: Int,
         username: String,
+        rdpPort: Int = 3389,
+        rdpUsername: String = "",
+        rdpDomain: String = "",
+        vncRemoteHost: String = "127.0.0.1",
+        vncRemotePort: Int = 5900,
+        favorite: Bool = false,
         groupID: Int64?,
         tags: [String],
         notes: String
@@ -573,6 +600,12 @@ public actor RPCClient {
                 hostname: hostname,
                 port: port,
                 username: username,
+                rdpPort: rdpPort,
+                rdpUsername: rdpUsername,
+                rdpDomain: rdpDomain,
+                vncRemoteHost: vncRemoteHost,
+                vncRemotePort: vncRemotePort,
+                favorite: favorite,
                 groupId: groupID,
                 tags: tags,
                 notes: notes
@@ -588,6 +621,12 @@ public actor RPCClient {
         hostname: String,
         port: Int,
         username: String,
+        rdpPort: Int = 3389,
+        rdpUsername: String = "",
+        rdpDomain: String = "",
+        vncRemoteHost: String = "127.0.0.1",
+        vncRemotePort: Int = 5900,
+        favorite: Bool = false,
         groupID: Int64?,
         tags: [String],
         notes: String
@@ -598,12 +637,21 @@ public actor RPCClient {
             let hostname: String
             let port: Int
             let username: String?
+            let rdpPort: Int
+            let rdpUsername: String?
+            let rdpDomain: String?
+            let vncRemoteHost: String?
+            let vncRemotePort: Int
+            let favorite: Bool
             let groupId: Int64?
             let tags: [String]
             let notes: String?
 
             enum CodingKeys: String, CodingKey {
-                case id, name, hostname, port, username, groupId, tags, notes
+                case id, name, hostname, port, username
+                case rdpPort, rdpUsername, rdpDomain
+                case vncRemoteHost, vncRemotePort
+                case favorite, groupId, tags, notes
             }
 
             func encode(to encoder: Encoder) throws {
@@ -615,6 +663,18 @@ public actor RPCClient {
                 if let username, !username.isEmpty {
                     try container.encode(username, forKey: .username)
                 }
+                try container.encode(rdpPort, forKey: .rdpPort)
+                if let rdpUsername, !rdpUsername.isEmpty {
+                    try container.encode(rdpUsername, forKey: .rdpUsername)
+                }
+                if let rdpDomain, !rdpDomain.isEmpty {
+                    try container.encode(rdpDomain, forKey: .rdpDomain)
+                }
+                if let vncRemoteHost, !vncRemoteHost.isEmpty {
+                    try container.encode(vncRemoteHost, forKey: .vncRemoteHost)
+                }
+                try container.encode(vncRemotePort, forKey: .vncRemotePort)
+                try container.encode(favorite, forKey: .favorite)
                 if let groupId {
                     try container.encode(groupId, forKey: .groupId)
                 }
@@ -631,6 +691,12 @@ public actor RPCClient {
                 hostname: hostname,
                 port: port,
                 username: username,
+                rdpPort: rdpPort,
+                rdpUsername: rdpUsername,
+                rdpDomain: rdpDomain,
+                vncRemoteHost: vncRemoteHost,
+                vncRemotePort: vncRemotePort,
+                favorite: favorite,
                 groupId: groupID,
                 tags: tags,
                 notes: notes
@@ -647,6 +713,13 @@ public actor RPCClient {
         guard result.ok else {
             throw RPCClientError.invalidResponse("host.delete was not acknowledged")
         }
+    }
+
+    /// 记录主机最近一次发起连接的时间（不改变主机配置）。
+    public func markHostUsed(id: Int64) throws -> RPCHost {
+        struct Params: Encodable { let id: Int64 }
+        let params = try JSONEncoder().encode(Params(id: id))
+        return try call(method: "host.markUsed", paramsData: params, as: RPCHost.self)
     }
 
     /// 读取主机库列表（可选搜索、分组与排序）。

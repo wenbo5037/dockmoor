@@ -179,20 +179,30 @@ func TestHostLibraryRPCFlow(t *testing.T) {
 
 	var updated storage.Host
 	err = client.Call(MethodHostUpdate, HostUpdateParams{
-		ID:       created.ID,
-		Name:     "Web 2",
-		Hostname: "web2.example.com",
-		Port:     2200,
-		Username: "ops",
-		GroupID:  nil,
-		Tags:     []string{"production", "db"},
-		Notes:    "updated",
+		ID:            created.ID,
+		Name:          "Web 2",
+		Hostname:      "web2.example.com",
+		Port:          2200,
+		Username:      "ops",
+		RDPPort:       13389,
+		RDPUsername:   "administrator",
+		RDPDomain:     "CORP",
+		VNCRemoteHost: "10.0.0.5",
+		VNCRemotePort: 5901,
+		Favorite:      true,
+		GroupID:       nil,
+		Tags:          []string{"production", "db"},
+		Notes:         "updated",
 	}, &updated)
 	if err != nil {
 		t.Fatalf("host.update: %v", err)
 	}
 	if updated.ID != created.ID || updated.Name != "Web 2" || updated.Port != 2200 || updated.GroupID != nil {
 		t.Fatalf("updated host = %+v", updated)
+	}
+	if updated.RDPPort != 13389 || updated.RDPUsername != "administrator" || updated.RDPDomain != "CORP" ||
+		updated.VNCRemoteHost != "10.0.0.5" || updated.VNCRemotePort != 5901 || !updated.Favorite {
+		t.Fatalf("updated protocol profile = %+v", updated)
 	}
 	if len(updated.Tags) != 2 || updated.Tags[0] != "db" || updated.Tags[1] != "production" {
 		t.Fatalf("updated host tags = %v, want [db production]", updated.Tags)
@@ -342,4 +352,59 @@ func TestHostStorageErrorMapping(t *testing.T) {
 			t.Fatalf("storageErrorCode(wrapped %v) = %d, want %d", tc.err, got, tc.code)
 		}
 	}
+}
+
+func TestHostProtocolProfilesMarkUsedSortAndValidationRPC(t *testing.T) {
+	ts, _ := startHostTestServer(t)
+	client := connectHostClient(t, ts)
+
+	var first, second storage.Host
+	err := client.Call(MethodHostCreate, HostCreateParams{
+		Name: "First", Hostname: "first.example.com",
+		RDPPort: 13389, RDPUsername: "admin", RDPDomain: "LAB",
+		VNCRemoteHost: "10.0.0.5", VNCRemotePort: 5901, Favorite: true,
+	}, &first)
+	if err != nil {
+		t.Fatalf("host.create first: %v", err)
+	}
+	if first.RDPPort != 13389 || first.RDPUsername != "admin" || first.RDPDomain != "LAB" ||
+		first.VNCRemoteHost != "10.0.0.5" || first.VNCRemotePort != 5901 || !first.Favorite {
+		t.Fatalf("created first profile = %+v", first)
+	}
+	if err := client.Call(MethodHostCreate, HostCreateParams{Name: "Second", Hostname: "second.example.com"}, &second); err != nil {
+		t.Fatalf("host.create second: %v", err)
+	}
+	if second.RDPPort != storage.DefaultRDPPort || second.VNCRemoteHost != storage.DefaultVNCRemoteHost ||
+		second.VNCRemotePort != storage.DefaultVNCRemotePort || second.Favorite {
+		t.Fatalf("created second defaults = %+v", second)
+	}
+
+	var used storage.Host
+	if err := client.Call(MethodHostMarkUsed, HostMarkUsedParams{ID: second.ID}, &used); err != nil {
+		t.Fatalf("host.markUsed: %v", err)
+	}
+	if used.ID != second.ID || used.LastUsedAt == "" {
+		t.Fatalf("markUsed result = %+v", used)
+	}
+	requireRPCError(t, client.Call(MethodHostMarkUsed, HostMarkUsedParams{ID: 9999}, nil), CodeHostNotFound)
+	requireRPCError(t, client.Call(MethodHostMarkUsed, HostMarkUsedParams{ID: 0}, nil), CodeInvalidParams)
+
+	var list HostListResult
+	if err := client.Call(MethodHostList, HostListParams{SortBy: "favorite", SortDir: "desc"}, &list); err != nil {
+		t.Fatalf("host.list favorite: %v", err)
+	}
+	if len(list.Hosts) != 2 || list.Hosts[0].ID != first.ID {
+		t.Fatalf("favorite sort = %+v", list.Hosts)
+	}
+	if err := client.Call(MethodHostList, HostListParams{SortBy: "lastUsedAt", SortDir: "desc"}, &list); err != nil {
+		t.Fatalf("host.list lastUsedAt: %v", err)
+	}
+	if len(list.Hosts) != 2 || list.Hosts[0].ID != second.ID {
+		t.Fatalf("lastUsedAt sort = %+v", list.Hosts)
+	}
+
+	requireRPCError(t, client.Call(MethodHostCreate, HostCreateParams{Name: "bad", Hostname: "x.example.com", RDPPort: 70000}, nil), CodeInvalidParams)
+	requireRPCError(t, client.Call(MethodHostCreate, HostCreateParams{Name: "bad", Hostname: "x.example.com", RDPDomain: "bad domain"}, nil), CodeInvalidParams)
+	requireRPCError(t, client.Call(MethodHostCreate, HostCreateParams{Name: "bad", Hostname: "x.example.com", VNCRemoteHost: "-oProxyCommand=x"}, nil), CodeInvalidParams)
+	requireRPCError(t, client.Call(MethodHostCreate, HostCreateParams{Name: "bad", Hostname: "x.example.com", VNCRemotePort: 0x10000}, nil), CodeInvalidParams)
 }
