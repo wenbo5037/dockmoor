@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"dockmoor/core/internal/credentials"
 	"encoding/json"
 	"errors"
 	"time"
@@ -23,7 +24,7 @@ func (s *Server) handleSFTPOpen(req Request) *Response {
 	if params.HostID < 0 {
 		return errorResponse(req.ID, CodeInvalidParams, "hostId must not be negative")
 	}
-	secret, err := s.savedHostSecret(params.HostID)
+	secret, err := s.savedHostSecret(params.HostID, credentials.PurposeSSH)
 	if err != nil {
 		return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
 	}

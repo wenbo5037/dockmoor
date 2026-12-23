@@ -806,8 +806,14 @@ func (m *Manager) SetVNCTunnelOpener(opener vnc.TunnelOpener) {
 
 // CreateVNC 登记一个 VNC 会话并在后台建立 SSH 隧道、懒启动独立 helper 进程；立即返回 connecting 状态。
 // sshReq 描述隧道所在的 SSH 主机；remoteHost/remotePort 是 SSH 主机侧可达的 VNC 目标。
-// secret 只用于启动 helper 的私有管道，不进入 argv/env/文件/日志/RPC。
+// secret 只用于启动 helper 的私有管道，不进入 argv/env/文件/日志/RPC；无 SSH 隧道密码。
 func (m *Manager) CreateVNC(sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string, width, height int) (Info, error) {
+	return m.CreateVNCWithSecrets(sshReq, remoteHost, remotePort, secret, "", width, height)
+}
+
+// CreateVNCWithSecrets 与 CreateVNC 相同，但可分别传入 VNC 密码与 SSH 隧道密码：
+// vncSecret 只交给 VNC helper，tunnelSecret 只交给 SSH 隧道（用途隔离）。
+func (m *Manager) CreateVNCWithSecrets(sshReq ssh.ResolveRequest, remoteHost string, remotePort int, vncSecret, tunnelSecret string, width, height int) (Info, error) {
 	m.mu.Lock()
 	helperPath := m.vncHelperPath
 	opener := m.vncTunnelOpener
@@ -821,7 +827,8 @@ func (m *Manager) CreateVNC(sshReq ssh.ResolveRequest, remoteHost string, remote
 		SSHRequest:   sshReq,
 		RemoteHost:   remoteHost,
 		RemotePort:   remotePort,
-		Password:     []byte(secret),
+		Password:     []byte(vncSecret),
+		TunnelSecret: tunnelSecret,
 		Width:        width,
 		Height:       height,
 		TunnelOpener: opener,

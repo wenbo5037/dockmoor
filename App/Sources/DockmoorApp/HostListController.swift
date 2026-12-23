@@ -63,6 +63,31 @@ struct HostSection: Identifiable {
     let hosts: [RPCHost]
 }
 
+/// 主机凭据用途：与 Go 内核 credentials.HostPurpose 一致，彼此使用独立 Keychain 账户。
+enum CredentialPurpose: String, CaseIterable, Identifiable {
+    case ssh
+    case rdp
+    case vnc
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .ssh: return "SSH"
+        case .rdp: return "RDP"
+        case .vnc: return "VNC"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .ssh: return "终端、SFTP、端口转发与 VNC 的 SSH 隧道"
+        case .rdp: return "远程桌面（RDP）登录密码"
+        case .vnc: return "VNC 认证密码（不用于 SSH 隧道）"
+        }
+    }
+}
+
 /// 新增 / 编辑主机草稿（独立可观察对象，避免依赖 @State / @Binding 宏）。
 @MainActor
 @Observable
@@ -79,10 +104,13 @@ final class HostEditorDraft: Identifiable {
     var tagInput: String
     var notes: String
 
-    /// 只写不读的 SSH 密码：编辑已有主机时留空表示保持原 Keychain 凭据。
+    /// 当前管理的凭据用途；每个用途使用独立的 Keychain 账户。
+    var credentialPurpose: CredentialPurpose = .ssh
+    /// 只写不读的密码：编辑已有主机时留空表示保持当前用途的 Keychain 凭据。
     var password = ""
     var clearStoredPassword = false
     var hasStoredPassword = false
+    var credentialLegacyFallback = false
     var isLoadingCredential = false
     var credentialLoadError: String?
 
@@ -364,22 +392,38 @@ final class HostListController {
         editorDraft = nil
     }
 
-    /// 编辑已有主机时查询 Keychain 是否已保存密码（只返回布尔值，不回读密码）。
+    /// 编辑已有主机时查询当前用途是否已保存密码（只返回状态，不回读密码）。
     func loadCredentialStatus(draft: HostEditorDraft, core: CoreService) async {
-        guard let hostID = draft.hostID, !draft.isLoadingCredential else { return }
+        guard let hostID = draft.hostID else { return }
+        let purpose = draft.credentialPurpose
         draft.isLoadingCredential = true
         draft.credentialLoadError = nil
-        defer { draft.isLoadingCredential = false }
         do {
-            let status = try await core.credentialStatus(hostID: hostID)
-            if draft.hostID == hostID {
-                draft.hasStoredPassword = status.configured
-            }
+            let status = try await core.credentialStatus(hostID: hostID, purpose: purpose.rawValue)
+            guard draft.hostID == hostID, draft.credentialPurpose == purpose else { return }
+            draft.hasStoredPassword = status.configured
+            draft.credentialLegacyFallback = status.legacy ?? false
+            draft.isLoadingCredential = false
         } catch {
-            if draft.hostID == hostID {
-                draft.credentialLoadError = "无法读取 Keychain 凭据状态"
-            }
+            guard draft.hostID == hostID, draft.credentialPurpose == purpose else { return }
+            draft.hasStoredPassword = false
+            draft.credentialLegacyFallback = false
+            draft.isLoadingCredential = false
+            draft.credentialLoadError = "无法读取 Keychain 凭据状态"
         }
+    }
+
+    /// 切换凭据用途：清空未保存的输入与上一用途的状态，再查询新用途的 Keychain 状态。
+    func switchCredentialPurpose(draft: HostEditorDraft, to purpose: CredentialPurpose, core: CoreService) async {
+        guard draft.credentialPurpose != purpose else { return }
+        draft.credentialPurpose = purpose
+        draft.password = ""
+        draft.clearStoredPassword = false
+        draft.hasStoredPassword = false
+        draft.credentialLegacyFallback = false
+        draft.credentialLoadError = nil
+        draft.isLoadingCredential = false
+        await loadCredentialStatus(draft: draft, core: core)
     }
 
     func saveEditor(core: CoreService) async {
@@ -441,15 +485,18 @@ final class HostListController {
                 )
             }
             draft.hostID = saved.id
+            let purpose = draft.credentialPurpose.rawValue
             if draft.clearStoredPassword {
-                _ = try await core.deleteCredential(hostID: saved.id)
+                _ = try await core.deleteCredential(hostID: saved.id, purpose: purpose)
                 draft.clearStoredPassword = false
                 draft.hasStoredPassword = false
+                draft.credentialLegacyFallback = false
             }
             if !draft.password.isEmpty {
-                _ = try await core.setCredential(hostID: saved.id, password: draft.password)
+                _ = try await core.setCredential(hostID: saved.id, password: draft.password, purpose: purpose)
                 draft.password = ""
                 draft.hasStoredPassword = true
+                draft.credentialLegacyFallback = false
             }
             editorDraft = nil
             selectedHostID = saved.id

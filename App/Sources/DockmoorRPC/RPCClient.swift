@@ -376,31 +376,34 @@ public actor RPCClient {
         return try call(method: "session.create", paramsData: params, as: RPCSessionInfo.self)
     }
 
-    /// 查询主机是否在 macOS Keychain 中保存了 SSH 密码（不返回密码）。
-    public func credentialStatus(hostID: Int64) throws -> RPCCredentialStatus {
+    /// 查询主机在指定用途（ssh / rdp / vnc）下是否保存了 Keychain 密码（不返回密码）。
+    public func credentialStatus(hostID: Int64, purpose: String) throws -> RPCCredentialStatus {
         struct Params: Encodable {
             let hostId: Int64
+            let purpose: String
         }
-        let params = try JSONEncoder().encode(Params(hostId: hostID))
+        let params = try JSONEncoder().encode(Params(hostId: hostID, purpose: purpose))
         return try call(method: "credential.status", paramsData: params, as: RPCCredentialStatus.self)
     }
 
-    /// 单向把主机密码写入 macOS Keychain；响应只返回 configured，不回显密码。
-    public func setCredential(hostID: Int64, password: String) throws -> RPCCredentialStatus {
+    /// 单向把主机指定用途的密码写入 macOS Keychain；响应只返回状态，不回显密码。
+    public func setCredential(hostID: Int64, password: String, purpose: String) throws -> RPCCredentialStatus {
         struct Params: Encodable {
             let hostId: Int64
+            let purpose: String
             let password: String
         }
-        let params = try JSONEncoder().encode(Params(hostId: hostID, password: password))
+        let params = try JSONEncoder().encode(Params(hostId: hostID, purpose: purpose, password: password))
         return try call(method: "credential.set", paramsData: params, as: RPCCredentialStatus.self)
     }
 
-    /// 删除主机在 macOS Keychain 中的密码（不存在也视为成功）。
-    public func deleteCredential(hostID: Int64) throws -> RPCCredentialStatus {
+    /// 删除主机指定用途在 macOS Keychain 中的密码（不存在也视为成功）。
+    public func deleteCredential(hostID: Int64, purpose: String) throws -> RPCCredentialStatus {
         struct Params: Encodable {
             let hostId: Int64
+            let purpose: String
         }
-        let params = try JSONEncoder().encode(Params(hostId: hostID))
+        let params = try JSONEncoder().encode(Params(hostId: hostID, purpose: purpose))
         return try call(method: "credential.delete", paramsData: params, as: RPCCredentialStatus.self)
     }
 

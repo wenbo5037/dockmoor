@@ -315,7 +315,7 @@ func TestRDPSessionRPCLocalServer(t *testing.T) {
 	mgr.SetRDPHelper(helperPath)
 	t.Cleanup(mgr.CloseAll)
 	secrets := newFakeSecretStore()
-	if err := secrets.Set(context.Background(), credentials.HostAccount(1), "secret"); err != nil {
+	if err := secrets.Set(context.Background(), credentials.HostAccountFor(1, credentials.PurposeRDP), "secret"); err != nil {
 		t.Fatalf("seed fake secret: %v", err)
 	}
 	ts := startTestServerWith(t, func(srv *Server) {

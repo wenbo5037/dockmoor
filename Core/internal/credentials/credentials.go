@@ -31,6 +31,20 @@ var (
 	ErrInvalidAccount = errors.New("credentials: invalid account")
 	// ErrInvalidSecret 表示密码为空、过长或包含换行/NUL。
 	ErrInvalidSecret = errors.New("credentials: invalid secret")
+	// ErrInvalidPurpose 表示主机凭据用途不是 ssh / rdp / vnc。
+	ErrInvalidPurpose = errors.New("credentials: invalid purpose")
+)
+
+// HostPurpose 标识主机凭据的用途；不同用途使用彼此隔离的 Keychain 账户。
+type HostPurpose string
+
+const (
+	// PurposeSSH 用于交互式 SSH 会话、SFTP、端口转发和 VNC 的 SSH 隧道。
+	PurposeSSH HostPurpose = "ssh"
+	// PurposeRDP 用于 RDP 会话。
+	PurposeRDP HostPurpose = "rdp"
+	// PurposeVNC 用于 VNC 会话的 VNCAuth 密码（不用于 SSH 隧道）。
+	PurposeVNC HostPurpose = "vnc"
 )
 
 // SecretStore 是系统凭据存储抽象；实现必须保证明文不落盘到普通文件。
@@ -45,9 +59,40 @@ type SecretStore interface {
 	Delete(ctx context.Context, account string) error
 }
 
-// HostAccount 返回主机凭据使用的稳定账户标识：host:<id>。
+// HostAccount 返回早期版本使用的通用主机凭据账户标识：host:<id>。
+// 新代码应按用途使用 HostAccountFor；HostAccount 仅用于兼容旧版已保存密码。
 func HostAccount(hostID int64) string {
 	return "host:" + strconv.FormatInt(hostID, 10)
+}
+
+// ParseHostPurpose 校验凭据用途；空字符串默认为 ssh，未知值返回 ErrInvalidPurpose。
+func ParseHostPurpose(raw string) (HostPurpose, error) {
+	switch HostPurpose(raw) {
+	case "", PurposeSSH:
+		return PurposeSSH, nil
+	case PurposeRDP:
+		return PurposeRDP, nil
+	case PurposeVNC:
+		return PurposeVNC, nil
+	default:
+		return "", ErrInvalidPurpose
+	}
+}
+
+// HostAccountFor 返回主机某用途的独立凭据账户标识：host:<id>:<purpose>。
+func HostAccountFor(hostID int64, purpose HostPurpose) string {
+	return HostAccount(hostID) + ":" + string(purpose)
+}
+
+// HostAccounts 返回某主机可能存在的全部 Keychain 账户（三个用途 + 旧版通用账户），
+// 供删除主机时完整清理。
+func HostAccounts(hostID int64) []string {
+	return []string{
+		HostAccountFor(hostID, PurposeSSH),
+		HostAccountFor(hostID, PurposeRDP),
+		HostAccountFor(hostID, PurposeVNC),
+		HostAccount(hostID),
+	}
 }
 
 // ValidateAccount 校验账户标识：1–128 字节，仅允许字母数字及 . _ - :，且不能以 - 开头。

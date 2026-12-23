@@ -240,7 +240,7 @@ struct VNCConnectSheet: View {
                     .foregroundStyle(theme.textSecondary.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(verbatim: "仅支持无密码或 VNCAuth 认证；密码由 Go 内核从 macOS Keychain 读取后经 fd 3 传给独立 helper，不进入 RPC、argv、环境变量、文件或日志。")
+            Text(verbatim: "仅支持无密码或 VNCAuth 认证；VNC 密码使用“VNC”用途凭据，SSH 隧道使用“SSH”用途凭据。密码由 Go 内核从 macOS Keychain 读取后注入独立进程，不进入 RPC、argv、环境变量、文件或日志。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
                 .fixedSize(horizontal: false, vertical: true)

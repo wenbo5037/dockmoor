@@ -197,8 +197,10 @@ func (s *Server) handleHostDelete(req Request) *Response {
 		return s.storageErrorResponse(req.ID, err)
 	}
 	if s.credentials != nil {
-		if err := s.credentials.Delete(context.Background(), credentials.HostAccount(params.ID)); err != nil {
-			s.logger.Printf("warning: delete credential for host %d: %v", params.ID, err)
+		for _, account := range credentials.HostAccounts(params.ID) {
+			if err := s.credentials.Delete(context.Background(), account); err != nil {
+				s.logger.Printf("warning: delete credential for host %d: %v", params.ID, err)
+			}
 		}
 	}
 	return resultResponse(req.ID, OKResult{OK: true})

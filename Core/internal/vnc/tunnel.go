@@ -35,6 +35,12 @@ type TunnelOpener interface {
 	Open(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int) (Tunnel, error)
 }
 
+// SecretTunnelOpener 是可选扩展：当 SSH 隧道需要已保存的 SSH 密码时使用。
+// 生产实现 SSHTunnelOpener 支持该接口；未实现且提供密码时会显式失败，避免静默忽略凭据。
+type SecretTunnelOpener interface {
+	OpenWithSecret(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (Tunnel, error)
+}
+
 // SSHTunnelOpener 使用 internal/forward.Manager 为单个 VNC 会话建立独立本地转发。
 // 每个隧道拥有自己的 Manager 实例，因此不会出现在面向用户的 forward.list 中，
 // 也不会被用户误取消；会话关闭时一并撤销。
@@ -51,8 +57,14 @@ func NewSSHTunnelOpener(resolver *ssh.Resolver, control *ssh.ControlManager) (*S
 	return &SSHTunnelOpener{resolver: resolver, control: control}, nil
 }
 
-// Open 为一次 VNC 会话建立 127.0.0.1:<free> -> remoteHost:remotePort 的 SSH 本地转发。
+// Open 为一次 VNC 会话建立 127.0.0.1:<free> -> remoteHost:remotePort 的 SSH 本地转发（无保存密码）。
 func (o *SSHTunnelOpener) Open(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int) (Tunnel, error) {
+	return o.OpenWithSecret(ctx, sshReq, remoteHost, remotePort, "")
+}
+
+// OpenWithSecret 在独立 SSH 进程回退时把已保存的 SSH 密码经 fd 3 askpass 注入；
+// 复用到已有 ControlMaster 时密码会被 forward.Manager 忽略。
+func (o *SSHTunnelOpener) OpenWithSecret(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (Tunnel, error) {
 	if o == nil || o.resolver == nil {
 		return nil, errors.New("vnc: ssh resolver is not available")
 	}
@@ -73,13 +85,13 @@ func (o *SSHTunnelOpener) Open(ctx context.Context, sshReq ssh.ResolveRequest, r
 	}
 
 	mgr := forward.NewManager(o.resolver, o.control)
-	info, err := mgr.Create(ctx, sshReq, forward.Spec{
+	info, err := mgr.CreateWithOptions(ctx, sshReq, forward.Spec{
 		Kind:       forward.KindLocal,
 		ListenHost: LoopbackHost,
 		ListenPort: localPort,
 		DestHost:   host,
 		DestPort:   port,
-	})
+	}, forward.CreateOptions{Secret: secret})
 	if err != nil {
 		mgr.Close()
 		return nil, fmt.Errorf("vnc: open SSH tunnel: %w", err)

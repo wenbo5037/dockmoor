@@ -67,6 +67,91 @@ func TestSSHTunnelOpenerRejectsInvalidInput(t *testing.T) {
 	}
 }
 
+func TestVNCSessionRejectsTunnelSecretWithoutSupport(t *testing.T) {
+	dir := t.TempDir()
+	dummy := filepath.Join(dir, "helper")
+	if err := os.WriteFile(dummy, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write dummy helper: %v", err)
+	}
+	opener := &fakeVNCTunnelOpener{port: 5900}
+	sess, err := NewSession("vnc-secret-unsupported", SessionOptions{
+		HelperPath:   dummy,
+		SSHRequest:   ssh.ResolveRequest{Target: "lab"},
+		RemoteHost:   "127.0.0.1",
+		RemotePort:   5900,
+		Password:     []byte("vncpass"),
+		TunnelSecret: "ssh-tunnel-secret",
+		TunnelOpener: opener,
+	})
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
+	defer sess.Close()
+	info := waitStateAtLeast(t, sess, SessionFailed, SessionRunning)
+	if info.State != SessionFailed || !strings.Contains(info.Error, "does not support saved credentials") {
+		t.Fatalf("session state = %+v, want failed unsupported secret", info)
+	}
+	if calls, _, _, _, _ := opener.snapshot(); calls != 0 {
+		t.Fatalf("non-secret opener should not be called with tunnel secret, calls=%d", calls)
+	}
+}
+
+type fakeVNCTunnelSecretOpener struct {
+	*fakeVNCTunnelOpener
+	mu          sync.Mutex
+	secret      string
+	secretCalls int
+}
+
+func (o *fakeVNCTunnelSecretOpener) OpenWithSecret(ctx context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (Tunnel, error) {
+	o.mu.Lock()
+	o.secret = secret
+	o.secretCalls++
+	o.mu.Unlock()
+	return o.fakeVNCTunnelOpener.Open(ctx, sshReq, remoteHost, remotePort)
+}
+
+func (o *fakeVNCTunnelSecretOpener) secretSnapshot() (string, int) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.secret, o.secretCalls
+}
+
+func TestVNCSessionPassesTunnelSecretSeparately(t *testing.T) {
+	helperPath := os.Getenv("DOCKMOOR_VNC_HELPER")
+	if helperPath == "" {
+		t.Skip("DOCKMOOR_VNC_HELPER not set; run via Scripts/validate-vnc-h2.sh or validate-vnc-h3.sh")
+	}
+	server := startTestVNCServer(t, 320, 200, "vncpass")
+	opener := &fakeVNCTunnelSecretOpener{fakeVNCTunnelOpener: &fakeVNCTunnelOpener{port: server.port}}
+	sess, err := NewSession("vnc-secret-separate", SessionOptions{
+		HelperPath:   helperPath,
+		SSHRequest:   ssh.ResolveRequest{Target: "lab"},
+		RemoteHost:   "10.0.0.8",
+		RemotePort:   5901,
+		Password:     []byte("vncpass"),
+		TunnelSecret: "ssh-tunnel-secret",
+		Width:        320,
+		Height:       200,
+		TunnelOpener: opener,
+	})
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
+	defer sess.Close()
+	info := waitStateAtLeast(t, sess, SessionRunning, SessionFailed)
+	if info.State != SessionRunning {
+		t.Fatalf("session failed before running: %+v", info)
+	}
+	secret, calls := opener.secretSnapshot()
+	if calls != 1 || secret != "ssh-tunnel-secret" {
+		t.Fatalf("tunnel secret calls=%d secret=%q", calls, secret)
+	}
+	if info.Security != "vnc-auth" {
+		t.Fatalf("VNC helper security = %q, want vnc-auth using separate VNC password", info.Security)
+	}
+}
+
 func TestNormalizeRemoteTarget(t *testing.T) {
 	host, port, err := normalizeRemoteTarget("", 0)
 	if err != nil || host != LoopbackHost || port != DefaultPort {

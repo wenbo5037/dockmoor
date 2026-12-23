@@ -118,7 +118,7 @@ func TestCredentialRPCFlowNoPersistenceAndRedaction(t *testing.T) {
 	if err := client.Call(MethodHostCreate, HostCreateParams{Name: "Web", Hostname: "web.example.com", Username: "deploy"}, &host); err != nil {
 		t.Fatalf("host.create: %v", err)
 	}
-	account := credentials.HostAccount(host.ID)
+	account := credentials.HostAccountFor(host.ID, credentials.PurposeSSH)
 	secret1 := "hunter2-凭据-初始"
 	secret2 := "hunter2-replaced"
 
@@ -211,14 +211,29 @@ func TestCredentialRPCFlowNoPersistenceAndRedaction(t *testing.T) {
 	if err := client.Call(MethodCredentialSet, CredentialSetParams{HostID: second.ID, Password: "third-secret"}, &status); err != nil {
 		t.Fatalf("credential.set second: %v", err)
 	}
-	if _, ok := fake.peek(credentials.HostAccount(second.ID)); !ok {
-		t.Fatal("second credential missing before host.delete")
+	secondAccounts := []string{
+		credentials.HostAccountFor(second.ID, credentials.PurposeSSH),
+		credentials.HostAccountFor(second.ID, credentials.PurposeRDP),
+		credentials.HostAccountFor(second.ID, credentials.PurposeVNC),
+		credentials.HostAccount(second.ID),
+	}
+	fake.mu.Lock()
+	fake.secrets[secondAccounts[1]] = "second-rdp"
+	fake.secrets[secondAccounts[2]] = "second-vnc"
+	fake.secrets[secondAccounts[3]] = "second-legacy"
+	fake.mu.Unlock()
+	for _, account := range secondAccounts {
+		if _, ok := fake.peek(account); !ok {
+			t.Fatalf("second credential %q missing before host.delete", account)
+		}
 	}
 	if err := client.Call(MethodHostDelete, HostDeleteParams{ID: second.ID}, nil); err != nil {
 		t.Fatalf("host.delete second: %v", err)
 	}
-	if _, ok := fake.peek(credentials.HostAccount(second.ID)); ok {
-		t.Fatal("host.delete did not remove credential")
+	for _, account := range secondAccounts {
+		if _, ok := fake.peek(account); ok {
+			t.Fatalf("host.delete did not remove credential %q", account)
+		}
 	}
 	if err := client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: second.ID}, nil); err == nil {
 		t.Fatal("credential.status for deleted host should fail")
@@ -300,7 +315,7 @@ exit 0
 	mgr := session.NewManagerWithSSH("/bin/sh", resolver)
 	t.Cleanup(mgr.CloseAll)
 	fake := newFakeSecretStore()
-	fake.secrets[credentials.HostAccount(7)] = "saved-secret"
+	fake.secrets[credentials.HostAccountFor(7, credentials.PurposeSSH)] = "saved-secret"
 	ts := startTestServerWith(t, func(srv *Server) {
 		srv.sshResolver = resolver
 		srv.sessions = mgr
@@ -342,7 +357,7 @@ exit 0
 	lastGet := fake.lastGet
 	getCalls := fake.getCalls
 	fake.mu.Unlock()
-	if getCalls != 1 || lastGet != credentials.HostAccount(7) {
+	if getCalls != 1 || lastGet != credentials.HostAccountFor(7, credentials.PurposeSSH) {
 		t.Fatalf("credential Get calls=%d account=%q", getCalls, lastGet)
 	}
 
@@ -541,4 +556,116 @@ func waitForTestCondition(t *testing.T, timeout time.Duration, description strin
 		time.Sleep(15 * time.Millisecond)
 	}
 	t.Fatalf("timeout waiting for %s", description)
+}
+
+func TestCredentialRPCPurposeIsolationAndLegacyFallback(t *testing.T) {
+	store, err := storage.Open(filepath.Join(t.TempDir(), "hosts.db"))
+	if err != nil {
+		t.Fatalf("storage.Open: %v", err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	host, err := store.CreateHost(storage.HostInput{Name: "Purposes", Hostname: "p.example.com"})
+	if err != nil {
+		t.Fatalf("CreateHost: %v", err)
+	}
+	fake := newFakeSecretStore()
+	ts := startTestServerWith(t, func(srv *Server) {
+		srv.hosts = store
+		srv.credentials = fake
+	})
+	client := connectHostClient(t, ts)
+
+	for purpose, secret := range map[string]string{
+		"ssh": "ssh-secret", "rdp": "rdp-secret", "vnc": "vnc-secret",
+	} {
+		var status CredentialStatusResult
+		if err := client.Call(MethodCredentialSet, CredentialSetParams{
+			HostID: host.ID, Purpose: purpose, Password: secret,
+		}, &status); err != nil {
+			t.Fatalf("credential.set %s: %v", purpose, err)
+		}
+		if !status.Configured || status.Purpose != purpose || status.Legacy {
+			t.Fatalf("credential.set %s result = %+v", purpose, status)
+		}
+	}
+	for _, tc := range []struct {
+		purpose string
+		account string
+		secret  string
+	}{
+		{"ssh", credentials.HostAccountFor(host.ID, credentials.PurposeSSH), "ssh-secret"},
+		{"rdp", credentials.HostAccountFor(host.ID, credentials.PurposeRDP), "rdp-secret"},
+		{"vnc", credentials.HostAccountFor(host.ID, credentials.PurposeVNC), "vnc-secret"},
+	} {
+		if got, ok := fake.peek(tc.account); !ok || got != tc.secret {
+			t.Fatalf("account %q = (%q, %v), want %q", tc.account, got, ok, tc.secret)
+		}
+		var status CredentialStatusResult
+		if err := client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: host.ID, Purpose: tc.purpose}, &status); err != nil {
+			t.Fatalf("credential.status %s: %v", tc.purpose, err)
+		}
+		if !status.Configured || status.Purpose != tc.purpose || status.Legacy {
+			t.Fatalf("credential.status %s = %+v", tc.purpose, status)
+		}
+	}
+
+	// 删除 VNC 只影响 vnc 用途，其他用途保持。
+	var status CredentialStatusResult
+	if err := client.Call(MethodCredentialDelete, CredentialDeleteParams{HostID: host.ID, Purpose: "vnc"}, &status); err != nil {
+		t.Fatalf("credential.delete vnc: %v", err)
+	}
+	if status.Configured || status.Purpose != "vnc" {
+		t.Fatalf("delete vnc result = %+v", status)
+	}
+	if _, ok := fake.peek(credentials.HostAccountFor(host.ID, credentials.PurposeSSH)); !ok {
+		t.Fatal("deleting vnc removed ssh credential")
+	}
+	if _, ok := fake.peek(credentials.HostAccountFor(host.ID, credentials.PurposeRDP)); !ok {
+		t.Fatal("deleting vnc removed rdp credential")
+	}
+	if err := client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: host.ID, Purpose: "vnc"}, &status); err != nil || status.Configured || status.Legacy {
+		t.Fatalf("status vnc after delete = (%+v, %v)", status, err)
+	}
+
+	// 旧版通用账户 host:<id> 仅在该用途无独立密码时回退。
+	fake.mu.Lock()
+	fake.secrets[credentials.HostAccount(host.ID)] = "legacy-secret"
+	fake.mu.Unlock()
+	if err := client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: host.ID, Purpose: "vnc"}, &status); err != nil {
+		t.Fatalf("status vnc legacy: %v", err)
+	}
+	if !status.Configured || !status.Legacy {
+		t.Fatalf("status vnc legacy fallback = %+v", status)
+	}
+	if err := client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: host.ID, Purpose: "ssh"}, &status); err != nil {
+		t.Fatalf("status ssh: %v", err)
+	}
+	if !status.Configured || status.Legacy {
+		t.Fatalf("status ssh should use specific credential, got %+v", status)
+	}
+	// 删除已有独立密码的用途不应动旧版通用账户；删除仅靠回退的用途会清除旧版账户。
+	if err := client.Call(MethodCredentialDelete, CredentialDeleteParams{HostID: host.ID, Purpose: "rdp"}, &status); err != nil {
+		t.Fatalf("delete rdp: %v", err)
+	}
+	if _, ok := fake.peek(credentials.HostAccount(host.ID)); !ok {
+		t.Fatal("deleting rdp specific credential removed legacy fallback")
+	}
+	if err := client.Call(MethodCredentialDelete, CredentialDeleteParams{HostID: host.ID, Purpose: "vnc"}, &status); err != nil {
+		t.Fatalf("delete vnc legacy: %v", err)
+	}
+	if _, ok := fake.peek(credentials.HostAccount(host.ID)); ok {
+		t.Fatal("deleting vnc fallback left legacy credential behind")
+	}
+	// 默认用途（省略 purpose）等价于 ssh。
+	if err := client.Call(MethodCredentialSet, CredentialSetParams{HostID: host.ID, Password: "default-ssh"}, &status); err != nil {
+		t.Fatalf("credential.set default purpose: %v", err)
+	}
+	if got, _ := fake.peek(credentials.HostAccountFor(host.ID, credentials.PurposeSSH)); got != "default-ssh" {
+		t.Fatalf("default purpose account = %q", got)
+	}
+	for _, bad := range []string{"telnet", "SSH", "ssh ", "admin"} {
+		requireRPCError(t, client.Call(MethodCredentialStatus, CredentialStatusParams{HostID: host.ID, Purpose: bad}, nil), CodeInvalidParams)
+		requireRPCError(t, client.Call(MethodCredentialSet, CredentialSetParams{HostID: host.ID, Purpose: bad, Password: "x"}, nil), CodeInvalidParams)
+		requireRPCError(t, client.Call(MethodCredentialDelete, CredentialDeleteParams{HostID: host.ID, Purpose: bad}, nil), CodeInvalidParams)
+	}
 }

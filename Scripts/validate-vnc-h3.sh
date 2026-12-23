@@ -202,7 +202,7 @@ log "运行 Go H3 会话/RPC 集成测试（真实 helper + 测试 VNC 服务器
     DOCKMOOR_VNC_HELPER="${HELPER}" \
     DOCKMOOR_VNC_TEST_SERVER="${BASE}/vnc_test_server" \
     go test -count=1 -v -race \
-        -run 'TestNewVNCSessionValidatesBeforeTunnel|TestSSHTunnelOpenerRejectsInvalidInput|TestNormalizeRemoteTarget|TestVNCSessionFakeTunnelAuthFramesInputAndDisconnect|TestVNCSessionCloseAndTunnelFailure|TestVNCFrameBeginCodecAndValidation|TestVNCInputEncoding|TestVNCFrameSinkChunking|TestVNCSessionCreateValidationNoHelper|TestVNCSessionRPCLocalServer' \
+        -run 'TestNewVNCSessionValidatesBeforeTunnel|TestSSHTunnelOpenerRejectsInvalidInput|TestNormalizeRemoteTarget|TestVNCSessionRejectsTunnelSecretWithoutSupport|TestVNCSessionPassesTunnelSecretSeparately|TestVNCSessionFakeTunnelAuthFramesInputAndDisconnect|TestVNCSessionCloseAndTunnelFailure|TestVNCFrameBeginCodecAndValidation|TestVNCInputEncoding|TestVNCFrameSinkChunking|TestVNCSessionCreateValidationNoHelper|TestVNCSessionRPCLocalServer' \
         ./internal/vnc ./internal/rpc
 )
 

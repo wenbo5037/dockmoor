@@ -47,11 +47,14 @@ type SessionInfo struct {
 // helper 只会拿到 127.0.0.1 上的本地转发端口。Password 只用于启动 helper 的私有管道，
 // 启动后立即在内存中清零，不进入 argv、环境变量、文件、日志或控制 JSON。
 type SessionOptions struct {
-	HelperPath   string
-	SSHRequest   ssh.ResolveRequest
-	RemoteHost   string
-	RemotePort   int
-	Password     []byte
+	HelperPath string
+	SSHRequest ssh.ResolveRequest
+	RemoteHost string
+	RemotePort int
+	Password   []byte
+	// TunnelSecret 是 SSH 隧道使用的密码（SSH 凭据用途），与 VNC Password 隔离；
+	// 只传给支持 SecretTunnelOpener 的隧道实现，启动后清零。
+	TunnelSecret string
 	Width        int
 	Height       int
 	TunnelOpener TunnelOpener
@@ -64,6 +67,7 @@ type Session struct {
 	remoteHost   string
 	remotePort   int
 	password     []byte
+	tunnelSecret []byte
 	width        int
 	height       int
 	tunnelOpener TunnelOpener
@@ -118,6 +122,7 @@ func NewSession(id string, opts SessionOptions) (*Session, error) {
 		return nil, err
 	}
 	password := append([]byte(nil), opts.Password...)
+	tunnelSecret := append([]byte(nil), opts.TunnelSecret...)
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Session{
 		id:           id,
@@ -126,6 +131,7 @@ func NewSession(id string, opts SessionOptions) (*Session, error) {
 		remoteHost:   remoteHost,
 		remotePort:   remotePort,
 		password:     password,
+		tunnelSecret: tunnelSecret,
 		width:        width,
 		height:       height,
 		tunnelOpener: opts.TunnelOpener,
@@ -168,9 +174,14 @@ func validateSSHRequest(req ssh.ResolveRequest) error {
 func (s *Session) run() {
 	password := s.password
 	s.password = nil
+	tunnelSecret := s.tunnelSecret
+	s.tunnelSecret = nil
 	defer func() {
 		for i := range password {
 			password[i] = 0
+		}
+		for i := range tunnelSecret {
+			tunnelSecret[i] = 0
 		}
 	}()
 	if s.ctx.Err() != nil {
@@ -191,7 +202,19 @@ func (s *Session) run() {
 	s.ringDir = ringDir
 	s.mu.Unlock()
 
-	tunnel, err := s.tunnelOpener.Open(s.ctx, s.sshReq, s.remoteHost, s.remotePort)
+	var tunnel Tunnel
+	if len(tunnelSecret) > 0 {
+		secretOpener, ok := s.tunnelOpener.(SecretTunnelOpener)
+		if !ok {
+			if s.ctx.Err() == nil {
+				s.fail(errors.New("vnc: SSH tunnel opener does not support saved credentials"))
+			}
+			return
+		}
+		tunnel, err = secretOpener.OpenWithSecret(s.ctx, s.sshReq, s.remoteHost, s.remotePort, string(tunnelSecret))
+	} else {
+		tunnel, err = s.tunnelOpener.Open(s.ctx, s.sshReq, s.remoteHost, s.remotePort)
+	}
 	if err != nil {
 		if s.ctx.Err() == nil {
 			s.fail(err)

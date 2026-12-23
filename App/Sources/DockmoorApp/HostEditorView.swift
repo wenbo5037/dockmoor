@@ -4,7 +4,7 @@ import SwiftUI
 
 /// 新增 / 编辑主机表单（Sheet）。
 ///
-/// 编辑连接元数据与可选的 SSH 密码；密码只单向写入 macOS Keychain，编辑时绝不回显。
+/// 编辑连接元数据与可选的按用途隔离凭据；密码只单向写入 macOS Keychain，编辑时绝不回显。
 struct HostEditorSheet: View {
     let draft: HostEditorDraft
 
@@ -148,7 +148,29 @@ struct HostEditorSheet: View {
 
     private var credentialSection: some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.spacingS) {
-            sectionTitle("登录密码（SSH / RDP / VNC）")
+            sectionTitle("系统凭据（按用途隔离）")
+
+            Picker(
+                "",
+                selection: Binding(
+                    get: { draft.credentialPurpose },
+                    set: { newValue in
+                        Task { @MainActor in
+                            await hosts.switchCredentialPurpose(draft: draft, to: newValue, core: core)
+                        }
+                    }
+                )
+            ) {
+                ForEach(CredentialPurpose.allCases) { purpose in
+                    Text(verbatim: purpose.title).tag(purpose)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Text(verbatim: draft.credentialPurpose.detail)
+                .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                .foregroundStyle(theme.textDisabled.color)
 
             if draft.isEditing {
                 HStack(spacing: LayoutMetrics.spacingXS) {
@@ -158,7 +180,9 @@ struct HostEditorSheet: View {
                     Text(verbatim: draft.isLoadingCredential
                          ? "正在检查 Keychain…"
                          : draft.hasStoredPassword
-                         ? "已保存到 macOS Keychain（不回显）"
+                         ? (draft.credentialLegacyFallback
+                            ? "沿用旧版通用密码（建议重新保存为 \(draft.credentialPurpose.title) 凭据）"
+                            : "已保存到 macOS Keychain（不回显）")
                          : "尚未保存密码")
                         .font(.system(size: LayoutMetrics.fontSizeSecondary))
                         .foregroundStyle(draft.hasStoredPassword ? theme.textSecondary.color : theme.textDisabled.color)
@@ -198,8 +222,8 @@ struct HostEditorSheet: View {
                     }
                 ),
                 prompt: Text(verbatim: draft.hasStoredPassword
-                             ? "输入新密码以替换，留空保持不变"
-                             : "可选：保存远程登录 / VNC 密码")
+                             ? "输入新 \(draft.credentialPurpose.title) 密码以替换，留空保持不变"
+                             : "可选：保存 \(draft.credentialPurpose.title) 密码")
                     .foregroundStyle(theme.textDisabled.color)
             )
             .textFieldStyle(.plain)
@@ -213,7 +237,7 @@ struct HostEditorSheet: View {
                     .foregroundStyle(theme.error.color)
             }
 
-            Text(verbatim: "密码仅单向写入 macOS Keychain，不保存到主机库、JSON 或日志；SSH 经 askpass 管道使用，RDP/VNC 由内核读取后注入独立 helper，界面不会读回或显示已保存密码。")
+            Text(verbatim: "SSH / RDP / VNC 分别使用独立的 Keychain 凭据账户，互不共用；VNC 会话的 SSH 隧道使用 SSH 凭据。密码仅单向写入 macOS Keychain，不保存到主机库、JSON 或日志；SSH 经 fd 3 askpass 管道使用，RDP/VNC 由内核读取后注入独立 helper，界面不会读回或显示已保存密码。")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(theme.textDisabled.color)
         }

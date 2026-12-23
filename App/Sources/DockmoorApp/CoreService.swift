@@ -622,28 +622,28 @@ final class CoreService {
         try await client.setRDPFocus(sessionID: sessionID, focused: focused)
     }
 
-    /// 查询主机是否已保存 SSH 密码（只读状态，不读取密码）。
-    func credentialStatus(hostID: Int64) async throws -> RPCCredentialStatus {
+    /// 查询主机在指定用途（ssh / rdp / vnc）下是否已保存密码（只读状态，不读取密码）。
+    func credentialStatus(hostID: Int64, purpose: String) async throws -> RPCCredentialStatus {
         guard let client else {
             throw RPCClientError.notConnected
         }
-        return try await client.credentialStatus(hostID: hostID)
+        return try await client.credentialStatus(hostID: hostID, purpose: purpose)
     }
 
-    /// 把主机 SSH 密码写入 macOS Keychain（单向写入，不回显）。
-    func setCredential(hostID: Int64, password: String) async throws -> RPCCredentialStatus {
+    /// 把主机指定用途的密码写入 macOS Keychain（单向写入，不回显）。
+    func setCredential(hostID: Int64, password: String, purpose: String) async throws -> RPCCredentialStatus {
         guard let client else {
             throw RPCClientError.notConnected
         }
-        return try await client.setCredential(hostID: hostID, password: password)
+        return try await client.setCredential(hostID: hostID, password: password, purpose: purpose)
     }
 
-    /// 删除主机在 macOS Keychain 中保存的 SSH 密码。
-    func deleteCredential(hostID: Int64) async throws -> RPCCredentialStatus {
+    /// 删除主机指定用途在 macOS Keychain 中保存的密码。
+    func deleteCredential(hostID: Int64, purpose: String) async throws -> RPCCredentialStatus {
         guard let client else {
             throw RPCClientError.notConnected
         }
-        return try await client.deleteCredential(hostID: hostID)
+        return try await client.deleteCredential(hostID: hostID, purpose: purpose)
     }
 
     /// 查询会话状态。

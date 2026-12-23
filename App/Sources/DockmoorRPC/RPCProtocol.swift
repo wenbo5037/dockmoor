@@ -191,9 +191,12 @@ public struct RPCHostListResult: Decodable, Sendable, Equatable {
 }
 
 /// credential.status / credential.set / credential.delete 响应结果。
-/// 只表示该主机是否已配置系统钥匙串凭据，绝不包含密码本身。
+/// 只表示该主机在指定用途（ssh / rdp / vnc）下是否已配置系统钥匙串凭据，绝不包含密码本身。
+/// legacy 为 true 表示当前用途未单独保存密码，正在沿用旧版通用 host:<id> 账户。
 public struct RPCCredentialStatus: Decodable, Sendable, Equatable {
     public let configured: Bool
+    public let purpose: String?
+    public let legacy: Bool?
 }
 
 /// serial.list 返回的单个串口条目。

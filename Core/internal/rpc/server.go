@@ -478,21 +478,30 @@ func (s *Server) handleLine(line []byte, state *connState) (*Response, bool) {
 	}
 }
 
-// savedHostSecret 从系统凭据库读取 hostId 对应密码。未配置凭据存储或未保存密码时
-// 返回空字符串且不报错；读取失败返回错误（调用方映射为 CodeCredentialFailed），
-// 错误信息与响应均不包含密码。
-func (s *Server) savedHostSecret(hostID int64) (string, error) {
+// savedHostSecret 从系统凭据库读取 hostId 在指定用途下的密码。优先读取独立账户
+// host:<id>:<purpose>；未保存时兼容回退旧版通用账户 host:<id>。未配置凭据存储或
+// 未保存密码时返回空字符串且不报错；读取失败返回错误（调用方映射为
+// CodeCredentialFailed），错误信息与响应均不包含密码。
+func (s *Server) savedHostSecret(hostID int64, purpose credentials.HostPurpose) (string, error) {
 	if hostID <= 0 || s.credentials == nil {
 		return "", nil
 	}
-	saved, err := s.credentials.Get(context.Background(), credentials.HostAccount(hostID))
-	if err != nil && !errors.Is(err, credentials.ErrNotFound) {
+	ctx := context.Background()
+	saved, err := s.credentials.Get(ctx, credentials.HostAccountFor(hostID, purpose))
+	if err == nil {
+		return saved, nil
+	}
+	if !errors.Is(err, credentials.ErrNotFound) {
 		return "", err
 	}
-	if err != nil {
-		return "", nil
+	legacy, legacyErr := s.credentials.Get(ctx, credentials.HostAccount(hostID))
+	if legacyErr == nil {
+		return legacy, nil
 	}
-	return saved, nil
+	if !errors.Is(legacyErr, credentials.ErrNotFound) {
+		return "", legacyErr
+	}
+	return "", nil
 }
 
 func (s *Server) handleSessionCreate(req Request) *Response {
@@ -531,15 +540,9 @@ func (s *Server) handleSessionCreate(req Request) *Response {
 		if params.HostID < 0 {
 			return errorResponse(req.ID, CodeInvalidParams, "hostId must not be negative")
 		}
-		secret := ""
-		if params.HostID > 0 && s.credentials != nil {
-			saved, credErr := s.credentials.Get(context.Background(), credentials.HostAccount(params.HostID))
-			if credErr != nil && !errors.Is(credErr, credentials.ErrNotFound) {
-				return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
-			}
-			if credErr == nil {
-				secret = saved
-			}
+		secret, credErr := s.savedHostSecret(params.HostID, credentials.PurposeSSH)
+		if credErr != nil {
+			return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
 		}
 		info, err = s.sessions.CreateSSH(ssh.ResolveRequest{
 			Target:     params.Target,
@@ -566,15 +569,9 @@ func (s *Server) handleSessionCreate(req Request) *Response {
 		if _, resErr := rdp.NormalizeResolution(params.Width, params.Height); resErr != nil {
 			return errorResponse(req.ID, CodeInvalidParams, resErr.Error())
 		}
-		secret := ""
-		if params.HostID > 0 && s.credentials != nil {
-			saved, credErr := s.credentials.Get(context.Background(), credentials.HostAccount(params.HostID))
-			if credErr != nil && !errors.Is(credErr, credentials.ErrNotFound) {
-				return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
-			}
-			if credErr == nil {
-				secret = saved
-			}
+		secret, credErr := s.savedHostSecret(params.HostID, credentials.PurposeRDP)
+		if credErr != nil {
+			return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
 		}
 		info, err = s.sessions.CreateRDPWithSize(cfg, secret, params.Width, params.Height)
 		if err != nil {
@@ -584,22 +581,21 @@ func (s *Server) handleSessionCreate(req Request) *Response {
 		if params.HostID < 0 {
 			return errorResponse(req.ID, CodeInvalidParams, "hostId must not be negative")
 		}
-		secret := ""
-		if params.HostID > 0 && s.credentials != nil {
-			saved, credErr := s.credentials.Get(context.Background(), credentials.HostAccount(params.HostID))
-			if credErr != nil && !errors.Is(credErr, credentials.ErrNotFound) {
-				return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
-			}
-			if credErr == nil {
-				secret = saved
-			}
+		vncSecret, credErr := s.savedHostSecret(params.HostID, credentials.PurposeVNC)
+		if credErr != nil {
+			return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
 		}
-		info, err = s.sessions.CreateVNC(ssh.ResolveRequest{
+		// VNC 会话有两条独立认证：helper 使用 vnc 用途密码，SSH 隧道使用 ssh 用途密码。
+		tunnelSecret, credErr := s.savedHostSecret(params.HostID, credentials.PurposeSSH)
+		if credErr != nil {
+			return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
+		}
+		info, err = s.sessions.CreateVNCWithSecrets(ssh.ResolveRequest{
 			Target:     params.Target,
 			User:       params.User,
 			Port:       params.Port,
 			ConfigPath: params.ConfigPath,
-		}, params.RemoteHost, params.RemotePort, secret, params.Width, params.Height)
+		}, params.RemoteHost, params.RemotePort, vncSecret, tunnelSecret, params.Width, params.Height)
 		if err != nil {
 			if errors.Is(err, session.ErrVNCUnavailable) {
 				return errorResponse(req.ID, CodeVNCFailed, "VNC is not available")

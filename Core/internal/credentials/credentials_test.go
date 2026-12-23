@@ -23,6 +23,39 @@ func TestValidateAccount(t *testing.T) {
 	if got := HostAccount(42); got != "host:42" {
 		t.Fatalf("HostAccount(42) = %q", got)
 	}
+	if got := HostAccountFor(42, PurposeSSH); got != "host:42:ssh" {
+		t.Fatalf("HostAccountFor ssh = %q", got)
+	}
+	if got := HostAccountFor(42, PurposeRDP); got != "host:42:rdp" {
+		t.Fatalf("HostAccountFor rdp = %q", got)
+	}
+	if got := HostAccountFor(42, PurposeVNC); got != "host:42:vnc" {
+		t.Fatalf("HostAccountFor vnc = %q", got)
+	}
+	for _, account := range HostAccounts(42) {
+		if err := ValidateAccount(account); err != nil {
+			t.Errorf("HostAccounts account %q invalid: %v", account, err)
+		}
+	}
+	if len(HostAccounts(42)) != 4 {
+		t.Fatalf("HostAccounts len = %d, want 4", len(HostAccounts(42)))
+	}
+}
+
+func TestParseHostPurpose(t *testing.T) {
+	for raw, want := range map[string]HostPurpose{
+		"": PurposeSSH, "ssh": PurposeSSH, "rdp": PurposeRDP, "vnc": PurposeVNC,
+	} {
+		got, err := ParseHostPurpose(raw)
+		if err != nil || got != want {
+			t.Errorf("ParseHostPurpose(%q) = (%q, %v), want %q", raw, got, err, want)
+		}
+	}
+	for _, raw := range []string{"SSH", "telnet", " ssh", "vnc:1", "rdp "} {
+		if _, err := ParseHostPurpose(raw); !errors.Is(err, ErrInvalidPurpose) {
+			t.Errorf("ParseHostPurpose(%q) = %v, want ErrInvalidPurpose", raw, err)
+		}
+	}
 }
 
 func TestValidateSecret(t *testing.T) {

@@ -1482,7 +1482,7 @@ final class TerminalSessionController {
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let status = try await core.credentialStatus(hostID: hostID)
+                let status = try await core.credentialStatus(hostID: hostID, purpose: CredentialPurpose.vnc.rawValue)
                 guard self.isVNCSheetPresented, self.vncDraft.host?.id == hostID else { return }
                 self.vncDraft.credentialConfigured = status.configured
                 self.vncDraft.isCheckingCredential = false

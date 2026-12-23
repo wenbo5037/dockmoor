@@ -224,12 +224,13 @@ func (t *fakeRPCVNCTunnel) closeCount() int {
 }
 
 type fakeRPCVNCTunnelOpener struct {
-	port  int
-	mu    sync.Mutex
-	req   ssh.ResolveRequest
-	host  string
-	portN int
-	tun   *fakeRPCVNCTunnel
+	port   int
+	mu     sync.Mutex
+	req    ssh.ResolveRequest
+	host   string
+	portN  int
+	secret string
+	tun    *fakeRPCVNCTunnel
 }
 
 func (o *fakeRPCVNCTunnelOpener) Open(_ context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int) (vnc.Tunnel, error) {
@@ -238,6 +239,17 @@ func (o *fakeRPCVNCTunnelOpener) Open(_ context.Context, sshReq ssh.ResolveReque
 	o.req = sshReq
 	o.host = remoteHost
 	o.portN = remotePort
+	o.tun = &fakeRPCVNCTunnel{port: o.port}
+	return o.tun, nil
+}
+
+func (o *fakeRPCVNCTunnelOpener) OpenWithSecret(_ context.Context, sshReq ssh.ResolveRequest, remoteHost string, remotePort int, secret string) (vnc.Tunnel, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	o.req = sshReq
+	o.host = remoteHost
+	o.portN = remotePort
+	o.secret = secret
 	o.tun = &fakeRPCVNCTunnel{port: o.port}
 	return o.tun, nil
 }
@@ -362,8 +374,11 @@ func TestVNCSessionRPCLocalServer(t *testing.T) {
 	mgr.SetVNCTunnelOpener(opener)
 	t.Cleanup(mgr.CloseAll)
 	secrets := newFakeSecretStore()
-	if err := secrets.Set(context.Background(), credentials.HostAccount(1), "testpass"); err != nil {
-		t.Fatalf("seed fake secret: %v", err)
+	if err := secrets.Set(context.Background(), credentials.HostAccountFor(1, credentials.PurposeVNC), "testpass"); err != nil {
+		t.Fatalf("seed fake VNC secret: %v", err)
+	}
+	if err := secrets.Set(context.Background(), credentials.HostAccountFor(1, credentials.PurposeSSH), "tunnel-pass"); err != nil {
+		t.Fatalf("seed fake SSH tunnel secret: %v", err)
 	}
 	ts := startTestServerWith(t, func(srv *Server) {
 		srv.sessions = mgr
@@ -417,7 +432,13 @@ func TestVNCSessionRPCLocalServer(t *testing.T) {
 	if gotReq.Target != "lab" || gotReq.User != "alice" || gotReq.Port != 2222 || gotHost != "10.0.0.8" || gotPort != 5901 {
 		t.Fatalf("unexpected tunnel request: %+v %s:%d", gotReq, gotHost, gotPort)
 	}
-	if secrets.lastGetAccount() != credentials.HostAccount(1) {
+	opener.mu.Lock()
+	gotTunnelSecret := opener.secret
+	opener.mu.Unlock()
+	if gotTunnelSecret != "tunnel-pass" {
+		t.Fatalf("VNC tunnel secret = %q, want SSH purpose credential", gotTunnelSecret)
+	}
+	if secrets.lastGetAccount() != credentials.HostAccountFor(1, credentials.PurposeSSH) {
 		t.Fatalf("credential account not used: %q", secrets.lastGetAccount())
 	}
 
