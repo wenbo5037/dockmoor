@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"os"
@@ -15,8 +16,10 @@ import (
 	"time"
 
 	"dockmoor/core/internal/credentials"
+	"dockmoor/core/internal/forward"
 	"dockmoor/core/internal/security"
 	"dockmoor/core/internal/session"
+	sftppkg "dockmoor/core/internal/sftp"
 	"dockmoor/core/internal/ssh"
 	"dockmoor/core/internal/storage"
 )
@@ -408,4 +411,134 @@ func TestHostDeleteCredentialCleanupLogsWithoutSecret(t *testing.T) {
 	if strings.Contains(logBuf.String(), "cleanup-secret") {
 		t.Fatalf("log leaked secret: %s", logBuf.String())
 	}
+}
+
+func TestSFTPAndForwardRPCUseSavedCredentialAskpass(t *testing.T) {
+	dir := t.TempDir()
+	argsLog := filepath.Join(dir, "args.log")
+	envLog := filepath.Join(dir, "env.log")
+	secretLog := filepath.Join(dir, "secret.log")
+	askpass := filepath.Join(dir, "askpass")
+	if err := os.WriteFile(askpass, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write askpass: %v", err)
+	}
+	sshPath := filepath.Join(dir, "fake-ssh")
+	script := fmt.Sprintf(`#!/bin/sh
+printf '%%s\n' "$*" >> '%s'
+env > '%s'
+if [ -n "$SSH_ASKPASS" ]; then
+  cat <&3 > '%s'
+fi
+case "$*" in
+  *" sftp")
+    echo "Permission denied (publickey,password)." >&2
+    exit 255
+    ;;
+esac
+trap 'exit 0' TERM
+while true; do sleep 1; done
+`, argsLog, envLog, secretLog)
+	if err := os.WriteFile(sshPath, []byte(script), 0o700); err != nil {
+		t.Fatalf("write fake ssh: %v", err)
+	}
+	resolver, err := ssh.NewResolverWithAskpass(sshPath, filepath.Join(dir, "no-config"), askpass)
+	if err != nil {
+		t.Fatalf("NewResolverWithAskpass: %v", err)
+	}
+	forwardMgr := forward.NewManager(resolver, nil)
+	t.Cleanup(forwardMgr.Close)
+	sftpMgr := sftppkg.NewManager(resolver, nil)
+	t.Cleanup(sftpMgr.Close)
+	fake := newFakeSecretStore()
+	fake.secrets[credentials.HostAccount(7)] = "rpc-saved-secret"
+	ts := startTestServerWith(t, func(srv *Server) {
+		srv.forwards = forwardMgr
+		srv.sftp = sftpMgr
+		srv.credentials = fake
+	})
+	client := handshakeTestClient(t, ts.sock)
+
+	var fwd forward.Info
+	if err := client.Call(MethodForwardCreate, map[string]any{
+		"kind":       "local",
+		"target":     "host.example",
+		"listenHost": "127.0.0.1",
+		"listenPort": 18080,
+		"destHost":   "dest.internal",
+		"destPort":   80,
+		"hostId":     7,
+	}, &fwd); err != nil {
+		t.Fatalf("forward.create with hostId: %v", err)
+	}
+	if fwd.Mode != forward.ModeProcess || fwd.State != forward.StateActive {
+		t.Fatalf("forward info = %+v, want active process", fwd)
+	}
+	waitForTestCondition(t, 5*time.Second, "forward askpass secret", func() bool {
+		data, err := os.ReadFile(secretLog)
+		return err == nil && strings.TrimSpace(string(data)) == "rpc-saved-secret"
+	})
+	argsData, _ := os.ReadFile(argsLog)
+	argsText := string(argsData)
+	if !strings.Contains(argsText, "-o BatchMode=no") || strings.Contains(argsText, "BatchMode=yes") || strings.Contains(argsText, "rpc-saved-secret") {
+		t.Fatalf("forward args invalid: %q", argsText)
+	}
+	envData, _ := os.ReadFile(envLog)
+	envText := string(envData)
+	if !strings.Contains(envText, "SSH_ASKPASS=") || strings.Contains(envText, "rpc-saved-secret") {
+		t.Fatalf("forward env invalid:\n%s", envText)
+	}
+	var raw json.RawMessage
+	if err := client.Call(MethodForwardCancel, ForwardCancelParams{ID: fwd.ID}, &raw); err != nil {
+		t.Fatalf("forward.cancel: %v", err)
+	}
+
+	var sftpOut json.RawMessage
+	err = client.Call(MethodSFTPOpen, map[string]any{"target": "host.example", "hostId": 7}, &sftpOut)
+	if err == nil {
+		t.Fatal("sftp.open unexpectedly succeeded against failing fake ssh")
+	}
+	if strings.Contains(err.Error(), "rpc-saved-secret") {
+		t.Fatalf("sftp.open error leaked secret: %v", err)
+	}
+	waitForTestCondition(t, 5*time.Second, "sftp askpass secret", func() bool {
+		data, err := os.ReadFile(secretLog)
+		return err == nil && strings.TrimSpace(string(data)) == "rpc-saved-secret"
+	})
+	argsData, _ = os.ReadFile(argsLog)
+	argsText = string(argsData)
+	if !strings.Contains(argsText, "-s -- host.example sftp") || !strings.Contains(argsText, "-o BatchMode=no") {
+		t.Fatalf("sftp args invalid: %q", argsText)
+	}
+	if strings.Contains(argsText, "rpc-saved-secret") {
+		t.Fatalf("sftp args leaked secret: %q", argsText)
+	}
+
+	// 凭据读取失败与负 hostId 的参数校验。
+	fake.mu.Lock()
+	fake.getErr = credentials.ErrUnavailable
+	fake.mu.Unlock()
+	requireRPCError(t, client.Call(MethodSFTPOpen, map[string]any{"target": "host.example", "hostId": 7}, &sftpOut), CodeCredentialFailed)
+	var rawFwd json.RawMessage
+	requireRPCError(t, client.Call(MethodForwardCreate, map[string]any{
+		"kind": "dynamic", "target": "host.example", "listenPort": 18081, "hostId": 7,
+	}, &rawFwd), CodeCredentialFailed)
+	fake.mu.Lock()
+	fake.getErr = nil
+	fake.mu.Unlock()
+	requireRPCError(t, client.Call(MethodSFTPOpen, map[string]any{"target": "host.example", "hostId": -1}, &sftpOut), CodeInvalidParams)
+	requireRPCError(t, client.Call(MethodForwardCreate, map[string]any{
+		"kind": "dynamic", "target": "host.example", "listenPort": 18081, "hostId": -1,
+	}, &rawFwd), CodeInvalidParams)
+}
+
+func waitForTestCondition(t *testing.T, timeout time.Duration, description string, cond func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		if cond() {
+			return
+		}
+		time.Sleep(15 * time.Millisecond)
+	}
+	t.Fatalf("timeout waiting for %s", description)
 }

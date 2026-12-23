@@ -77,6 +77,7 @@ type sftpTestEnv struct {
 	scriptDir string
 	argsLog   string
 	envLog    string
+	secretLog string
 	resolver  *ssh.Resolver
 }
 
@@ -101,23 +102,31 @@ func newSFTPTestEnv(t *testing.T) *sftpTestEnv {
 	}
 	logPath := filepath.Join(base, "args.log")
 	envLogPath := filepath.Join(base, "env.log")
+	secretLogPath := filepath.Join(base, "secret.log")
+	askpassPath := filepath.Join(scriptDir, "fake-askpass")
+	if err := os.WriteFile(askpassPath, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write fake askpass: %v", err)
+	}
 	bin := filepath.Join(scriptDir, "fake-ssh")
 	script := fmt.Sprintf(`#!/bin/sh
 printf '%%s\n' "$*" >> %s
 env > %s
+if [ -n "$SSH_ASKPASS" ]; then
+  cat <&3 > %s
+fi
 if [ -f %s ]; then
   echo 'Host key verification failed.' >&2
   exit 255
 fi
 DOCKMOOR_SFTP_HELPER=1 DOCKMOOR_SFTP_ROOT=%s exec %s -test.run='^TestSFTPHelperProcess$'
-`, shellQuote(logPath), shellQuote(envLogPath), shellQuote(filepath.Join(base, "fail_open")),
+`, shellQuote(logPath), shellQuote(envLogPath), shellQuote(secretLogPath), shellQuote(filepath.Join(base, "fail_open")),
 		shellQuote(root), shellQuote(exe))
 	if err := os.WriteFile(bin, []byte(script), 0o700); err != nil {
 		t.Fatalf("write fake ssh: %v", err)
 	}
-	resolver, err := ssh.NewResolver(bin, filepath.Join(base, "no-config"))
+	resolver, err := ssh.NewResolverWithAskpass(bin, filepath.Join(base, "no-config"), askpassPath)
 	if err != nil {
-		t.Fatalf("NewResolver: %v", err)
+		t.Fatalf("NewResolverWithAskpass: %v", err)
 	}
 	return &sftpTestEnv{
 		dir:       base,
@@ -125,6 +134,7 @@ DOCKMOOR_SFTP_HELPER=1 DOCKMOOR_SFTP_ROOT=%s exec %s -test.run='^TestSFTPHelperP
 		scriptDir: scriptDir,
 		argsLog:   logPath,
 		envLog:    envLogPath,
+		secretLog: secretLogPath,
 		resolver:  resolver,
 	}
 }
@@ -151,6 +161,14 @@ func (e *sftpTestEnv) args() string {
 
 func (e *sftpTestEnv) envText() string {
 	data, err := os.ReadFile(e.envLog)
+	if err != nil {
+		return ""
+	}
+	return string(data)
+}
+
+func (e *sftpTestEnv) secretText() string {
+	data, err := os.ReadFile(e.secretLog)
 	if err != nil {
 		return ""
 	}
@@ -201,7 +219,7 @@ func processAlive(pid int) bool {
 
 func TestSFTPArgs(t *testing.T) {
 	req := ssh.ResolveRequest{Target: "host.example", User: "alice", Port: 2222}
-	got := standaloneArgs("/tmp/cfg", true, req)
+	got := standaloneArgs("/tmp/cfg", true, req, false)
 	want := []string{
 		"-o", "StrictHostKeyChecking=yes",
 		"-o", "BatchMode=yes",
@@ -217,7 +235,7 @@ func TestSFTPArgs(t *testing.T) {
 		t.Fatalf("standalone args = %v, want %v", got, want)
 	}
 
-	got = standaloneArgs("", false, ssh.ResolveRequest{Target: "host.example"})
+	got = standaloneArgs("", false, ssh.ResolveRequest{Target: "host.example"}, false)
 	if strings.Contains(strings.Join(got, " "), "-F ") ||
 		strings.Contains(strings.Join(got, " "), "-l ") ||
 		strings.Contains(strings.Join(got, " "), "-p ") {
@@ -233,6 +251,50 @@ func TestSFTPArgs(t *testing.T) {
 		if !strings.Contains(joined, token) {
 			t.Fatalf("mux args %q missing %q", joined, token)
 		}
+	}
+}
+
+func TestSFTPAskpassArgsAndSavedSecretInjection(t *testing.T) {
+	req := ssh.ResolveRequest{Target: "host.example", User: "alice", Port: 2222}
+	got := standaloneArgs("/tmp/cfg", true, req, true)
+	joined := strings.Join(got, " ")
+	for _, token := range []string{"-o BatchMode=no", "-o NumberOfPasswordPrompts=1", "-o StrictHostKeyChecking=yes"} {
+		if !strings.Contains(joined, token) {
+			t.Fatalf("askpass args %q missing %q", joined, token)
+		}
+	}
+	if strings.Contains(joined, "BatchMode=yes") {
+		t.Fatalf("askpass args must not contain BatchMode=yes: %q", joined)
+	}
+
+	env := newSFTPTestEnv(t)
+	m := NewManager(env.resolver, nil)
+	defer m.Close()
+	secret := "sftp-fd3-secret"
+	info, err := m.OpenWithOptions(context.Background(), ssh.ResolveRequest{Target: "host.example"}, OpenOptions{Secret: secret})
+	if err != nil {
+		t.Fatalf("OpenWithOptions with saved secret: %v", err)
+	}
+	defer func() { _ = m.CloseSession(info.ID) }()
+	if info.Mode != ModeProcess {
+		t.Fatalf("mode = %q, want process", info.Mode)
+	}
+	args := env.args()
+	if !strings.Contains(args, "-o BatchMode=no") || !strings.Contains(args, "-o NumberOfPasswordPrompts=1") {
+		t.Fatalf("fake ssh args missing askpass settings: %q", args)
+	}
+	if strings.Contains(args, secret) {
+		t.Fatalf("secret leaked into ssh argv: %q", args)
+	}
+	envText := env.envText()
+	if !strings.Contains(envText, "SSH_ASKPASS=") || !strings.Contains(envText, "SSH_ASKPASS_REQUIRE=force") {
+		t.Fatalf("askpass env missing from ssh environment:\n%s", envText)
+	}
+	if strings.Contains(envText, secret) {
+		t.Fatalf("secret leaked into ssh environment:\n%s", envText)
+	}
+	if got := strings.TrimSpace(env.secretText()); got != secret {
+		t.Fatalf("fd 3 secret = %q, want %q", got, secret)
 	}
 }
 

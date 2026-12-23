@@ -20,6 +20,13 @@ func (s *Server) handleSFTPOpen(req Request) *Response {
 	if err := decodeParams(req.Params, &params); err != nil {
 		return errorResponse(req.ID, CodeInvalidParams, "invalid sftp.open params")
 	}
+	if params.HostID < 0 {
+		return errorResponse(req.ID, CodeInvalidParams, "hostId must not be negative")
+	}
+	secret, err := s.savedHostSecret(params.HostID)
+	if err != nil {
+		return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), sftpRPCTimeout)
 	defer cancel()
 	info, err := s.sftp.OpenWithOptions(ctx, ssh.ResolveRequest{
@@ -27,7 +34,7 @@ func (s *Server) handleSFTPOpen(req Request) *Response {
 		User:       params.User,
 		Port:       params.Port,
 		ConfigPath: params.ConfigPath,
-	}, sftp.OpenOptions{AutoRetry: params.AutoRetry})
+	}, sftp.OpenOptions{AutoRetry: params.AutoRetry, Secret: secret})
 	if err != nil {
 		return sftpErrorResponse(req.ID, err)
 	}
@@ -82,7 +89,8 @@ func sftpErrorResponse(id json.RawMessage, err error) *Response {
 		errors.Is(err, ssh.ErrInvalidUser),
 		errors.Is(err, ssh.ErrInvalidPort),
 		errors.Is(err, ssh.ErrInvalidConfigPath),
-		errors.Is(err, ssh.ErrConfigNotFound):
+		errors.Is(err, ssh.ErrConfigNotFound),
+		errors.Is(err, ssh.ErrInvalidSecret):
 		return sshErrorResponse(id, err)
 	case errors.Is(err, sftp.ErrUnavailable):
 		return errorResponse(id, CodeInternalError, err.Error())

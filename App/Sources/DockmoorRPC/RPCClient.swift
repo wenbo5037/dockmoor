@@ -726,7 +726,8 @@ public actor RPCClient {
         listenHost: String?,
         listenPort: Int,
         destHost: String?,
-        destPort: Int?
+        destPort: Int?,
+        hostId: Int64? = nil
     ) throws -> RPCForwardInfo {
         struct Params: Encodable {
             let kind: String
@@ -734,6 +735,7 @@ public actor RPCClient {
             let user: String?
             let port: Int?
             let configPath: String?
+            let hostId: Int64?
             let listenHost: String?
             let listenPort: Int
             let destHost: String?
@@ -746,6 +748,7 @@ public actor RPCClient {
                 user: user,
                 port: port,
                 configPath: configPath,
+                hostId: hostId,
                 listenHost: listenHost,
                 listenPort: listenPort,
                 destHost: destHost,
@@ -781,7 +784,8 @@ public actor RPCClient {
         user: String?,
         port: Int?,
         configPath: String?,
-        autoRetry: Bool = false
+        autoRetry: Bool = false,
+        hostId: Int64? = nil
     ) throws -> RPCSFTPInfo {
         struct Params: Encodable {
             let target: String
@@ -789,9 +793,10 @@ public actor RPCClient {
             let port: Int?
             let configPath: String?
             let autoRetry: Bool
+            let hostId: Int64?
 
             enum CodingKeys: String, CodingKey {
-                case target, user, port, configPath, autoRetry
+                case target, user, port, configPath, autoRetry, hostId
             }
 
             func encode(to encoder: Encoder) throws {
@@ -809,10 +814,13 @@ public actor RPCClient {
                 if autoRetry {
                     try container.encode(true, forKey: .autoRetry)
                 }
+                if let hostId, hostId > 0 {
+                    try container.encode(hostId, forKey: .hostId)
+                }
             }
         }
         let params = try JSONEncoder().encode(
-            Params(target: target, user: user, port: port, configPath: configPath, autoRetry: autoRetry)
+            Params(target: target, user: user, port: port, configPath: configPath, autoRetry: autoRetry, hostId: hostId)
         )
         return try call(method: "sftp.open", paramsData: params, as: RPCSFTPInfo.self)
     }

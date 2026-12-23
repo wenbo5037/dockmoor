@@ -158,6 +158,10 @@ func (r *Resolver) ValidateSession(req ResolveRequest, secret string) error {
 }
 
 func (r *Resolver) validateSessionCredentials(secret string) error {
+	return r.validateAskpassCredentials(secret)
+}
+
+func (r *Resolver) validateAskpassCredentials(secret string) error {
 	if secret == "" {
 		return nil
 	}
@@ -171,6 +175,33 @@ func (r *Resolver) validateSessionCredentials(secret string) error {
 		return fmt.Errorf("%w: %v", ErrAskpassUnavailable, err)
 	}
 	return nil
+}
+
+// PrepareAskpass 为无 PTY 的 ssh 子进程（SFTP、独立端口转发等）准备凭据注入环境。
+//
+// secret 为空时返回 NonInteractiveEnvironment 与 nil extraFiles，表示不使用 askpass；
+// secret 非空时校验凭据与 askpass 可执行文件，创建预写入凭据的匿名管道，返回：
+//   - 带 SSH_ASKPASS / SSH_ASKPASS_REQUIRE=force 的最小环境；
+//   - 需要作为子进程 fd 3 传入的 *os.File 列表；
+//   - cleanup：子进程 Start 之后必须调用，用于关闭父进程持有的读端。
+//
+// 凭据不会进入 argv、环境变量、文件或日志。调用方必须把 BatchMode=no（或省略
+// BatchMode=yes），否则 OpenSSH 会禁用密码/口令提示而忽略 askpass。
+func (r *Resolver) PrepareAskpass(secret string) (env []string, extraFiles []*os.File, cleanup func(), err error) {
+	if r == nil {
+		return nil, nil, nil, errors.New("ssh: nil resolver")
+	}
+	if secret == "" {
+		return r.NonInteractiveEnvironment(), nil, func() {}, nil
+	}
+	if err := r.validateAskpassCredentials(secret); err != nil {
+		return nil, nil, nil, err
+	}
+	readEnd, err := makeSecretPipe(secret)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return sshSessionEnv(true, r.askpassPath), []*os.File{readEnd}, func() { _ = readEnd.Close() }, nil
 }
 
 func validateSecret(secret string) error {

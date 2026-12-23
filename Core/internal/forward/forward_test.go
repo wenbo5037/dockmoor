@@ -503,3 +503,69 @@ func TestManagerRejectsDuplicateActiveForward(t *testing.T) {
 		t.Fatalf("second forward = %+v, want new active ID", second)
 	}
 }
+
+func TestManagerIndependentProcessUsesSavedSecretAskpass(t *testing.T) {
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "fake-ssh")
+	askpass := filepath.Join(dir, "fake-askpass")
+	if err := os.WriteFile(askpass, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write fake askpass: %v", err)
+	}
+	argsLog := filepath.Join(dir, "args.log")
+	envLog := filepath.Join(dir, "env.log")
+	secretLog := filepath.Join(dir, "secret.log")
+	script := fmt.Sprintf(`#!/bin/sh
+printf '%%s\n' "$*" >> '%s'
+env > '%s'
+if [ -n "$SSH_ASKPASS" ]; then
+  cat <&3 > '%s'
+fi
+trap 'exit 0' TERM
+while true; do sleep 1; done
+`, argsLog, envLog, secretLog)
+	if err := os.WriteFile(bin, []byte(script), 0o700); err != nil {
+		t.Fatalf("write fake ssh: %v", err)
+	}
+	resolver, err := ssh.NewResolverWithAskpass(bin, filepath.Join(dir, "no-config"), askpass)
+	if err != nil {
+		t.Fatalf("NewResolverWithAskpass: %v", err)
+	}
+	m := NewManager(resolver, nil)
+	defer m.Close()
+	secret := "forward-fd3-secret"
+	info, err := m.CreateWithOptions(context.Background(), ssh.ResolveRequest{Target: "host.example"}, Spec{
+		Kind:       KindLocal,
+		ListenPort: 18080,
+		DestHost:   "dest.internal",
+		DestPort:   80,
+	}, CreateOptions{Secret: secret})
+	if err != nil {
+		t.Fatalf("CreateWithOptions: %v", err)
+	}
+	if info.Mode != ModeProcess || info.State != StateActive {
+		t.Fatalf("info = %+v, want active process", info)
+	}
+	defer func() { _ = m.Cancel(context.Background(), info.ID) }()
+
+	waitForCondition(t, 5*time.Second, "fake ssh logs askpass secret", func() bool {
+		data, err := os.ReadFile(secretLog)
+		return err == nil && strings.TrimSpace(string(data)) == secret
+	})
+	args, _ := os.ReadFile(argsLog)
+	argsText := string(args)
+	for _, token := range []string{"-o BatchMode=no", "-o NumberOfPasswordPrompts=1", "-o StrictHostKeyChecking=yes"} {
+		if !strings.Contains(argsText, token) {
+			t.Fatalf("args %q missing %q", argsText, token)
+		}
+	}
+	if strings.Contains(argsText, "BatchMode=yes") || strings.Contains(argsText, secret) {
+		t.Fatalf("args contain BatchMode=yes or secret: %q", argsText)
+	}
+	envText, _ := os.ReadFile(envLog)
+	if !strings.Contains(string(envText), "SSH_ASKPASS=") || !strings.Contains(string(envText), "SSH_ASKPASS_REQUIRE=force") {
+		t.Fatalf("askpass env missing:\n%s", envText)
+	}
+	if strings.Contains(string(envText), secret) {
+		t.Fatalf("secret leaked into env:\n%s", envText)
+	}
+}

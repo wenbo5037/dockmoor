@@ -106,7 +106,7 @@ struct PortForwardPanelView: View {
     private func openDraft() {
         let host = terminal.selectedTab?.activePane?.host
         let prefill = host.map {
-            PortForwardPrefill(target: $0.hostname, user: $0.username, port: $0.port)
+            PortForwardPrefill(target: $0.hostname, user: $0.username, port: $0.port, hostID: $0.id)
         }
         forwards.beginDraft(prefill: prefill)
     }

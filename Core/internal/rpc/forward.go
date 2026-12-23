@@ -17,7 +17,14 @@ func (s *Server) handleForwardCreate(req Request) *Response {
 	if err := decodeParams(req.Params, &params); err != nil {
 		return errorResponse(req.ID, CodeInvalidParams, "invalid forward.create params")
 	}
-	info, err := s.forwards.Create(context.Background(), ssh.ResolveRequest{
+	if params.HostID < 0 {
+		return errorResponse(req.ID, CodeInvalidParams, "hostId must not be negative")
+	}
+	secret, err := s.savedHostSecret(params.HostID)
+	if err != nil {
+		return errorResponse(req.ID, CodeCredentialFailed, "failed to read saved credential")
+	}
+	info, err := s.forwards.CreateWithOptions(context.Background(), ssh.ResolveRequest{
 		Target:     params.Target,
 		User:       params.User,
 		Port:       params.Port,
@@ -28,7 +35,7 @@ func (s *Server) handleForwardCreate(req Request) *Response {
 		ListenPort: params.ListenPort,
 		DestHost:   params.DestHost,
 		DestPort:   params.DestPort,
-	})
+	}, forward.CreateOptions{Secret: secret})
 	if err != nil {
 		return forwardErrorResponse(req.ID, err)
 	}
@@ -76,7 +83,8 @@ func forwardErrorResponse(id json.RawMessage, err error) *Response {
 		errors.Is(err, ssh.ErrInvalidUser),
 		errors.Is(err, ssh.ErrInvalidPort),
 		errors.Is(err, ssh.ErrInvalidConfigPath),
-		errors.Is(err, ssh.ErrConfigNotFound):
+		errors.Is(err, ssh.ErrConfigNotFound),
+		errors.Is(err, ssh.ErrInvalidSecret):
 		return sshErrorResponse(id, err)
 	default:
 		return errorResponse(id, CodeInternalError, err.Error())

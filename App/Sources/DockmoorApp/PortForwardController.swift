@@ -47,6 +47,7 @@ struct PortForwardPrefill: Equatable {
     var target: String
     var user: String
     var port: Int
+    var hostID: Int64? = nil
 }
 
 /// 新增端口转发表单状态（Sheet 绑定）。
@@ -56,10 +57,11 @@ final class PortForwardDraft: Identifiable {
     let id = UUID()
 
     var kind: PortForwardKind = .local
-    var target: String
-    var username: String
-    var portText: String
+    var target: String { didSet { clearHostIDIfChanged(oldValue, target) } }
+    var username: String { didSet { clearHostIDIfChanged(oldValue, username) } }
+    var portText: String { didSet { clearHostIDIfChanged(oldValue, portText) } }
     var configPath: String = ""
+    var hostID: Int64?
     var listenHost: String = "127.0.0.1"
     var listenPortText: String = ""
     var destHost: String = ""
@@ -70,6 +72,7 @@ final class PortForwardDraft: Identifiable {
     init(prefill: PortForwardPrefill? = nil) {
         self.target = prefill?.target ?? ""
         self.username = prefill?.user ?? ""
+        self.hostID = prefill?.hostID
         if let port = prefill?.port, port > 0 {
             self.portText = String(port)
         } else {
@@ -77,10 +80,15 @@ final class PortForwardDraft: Identifiable {
         }
     }
 
+    private func clearHostIDIfChanged(_ old: String, _ new: String) {
+        if old != new { hostID = nil }
+    }
+
     func apply(host: RPCHost) {
         target = host.hostname
         username = host.username
         portText = String(host.port)
+        hostID = host.id
     }
 
     /// 校验并生成可提交给内核的参数；错误信息为面向用户的中文提示。
@@ -119,7 +127,8 @@ final class PortForwardDraft: Identifiable {
             listenHost: resolvedHost,
             listenPort: listenPort,
             destHost: resolvedDestHost,
-            destPort: resolvedDestPort
+            destPort: resolvedDestPort,
+            hostID: hostID
         )
     }
 
@@ -154,6 +163,7 @@ struct ValidatedForwardRequest {
     let listenPort: Int
     let destHost: String?
     let destPort: Int?
+    let hostID: Int64?
 }
 
 struct PortForwardValidationError: LocalizedError {
@@ -272,7 +282,8 @@ final class PortForwardController {
                 listenHost: request.listenHost,
                 listenPort: request.listenPort,
                 destHost: request.destHost,
-                destPort: request.destPort
+                destPort: request.destPort,
+                hostId: request.hostID
             )
             self.draft = nil
             errorMessage = nil

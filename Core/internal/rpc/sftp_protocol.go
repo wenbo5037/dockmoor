@@ -9,6 +9,9 @@ type SFTPOpenParams struct {
 	User       string `json:"user,omitempty"`
 	Port       int    `json:"port,omitempty"`
 	ConfigPath string `json:"configPath,omitempty"`
+	// HostID 可选：指定时由内核从系统钥匙串读取该主机保存的密码，通过 fd 3 askpass
+	// 注入独立 ssh 进程（ControlMaster 复用模式忽略）。密码不经过 RPC。
+	HostID int64 `json:"hostId,omitempty"`
 	// AutoRetry 为 true 时，会话建立后自动重试同目标的历史中断传输。
 	AutoRetry bool `json:"autoRetry,omitempty"`
 }

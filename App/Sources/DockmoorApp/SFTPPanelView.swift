@@ -208,7 +208,7 @@ struct SFTPPanelView: View {
 
     private func openDraft() {
         let prefill = activeHost.map {
-            SFTPPrefill(target: $0.hostname, user: $0.username, port: $0.port)
+            SFTPPrefill(target: $0.hostname, user: $0.username, port: $0.port, hostID: $0.id)
         }
         sftp.beginDraft(prefill: prefill)
     }

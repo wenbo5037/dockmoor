@@ -11,6 +11,9 @@ type ForwardCreateParams struct {
 	User       string `json:"user,omitempty"`
 	Port       int    `json:"port,omitempty"`
 	ConfigPath string `json:"configPath,omitempty"`
+	// HostID 可选：指定时由内核从系统钥匙串读取该主机保存的密码，通过 fd 3 askpass
+	// 注入独立 ssh 进程（复用 ControlMaster 时忽略）。密码不经过 RPC。
+	HostID     int64  `json:"hostId,omitempty"`
 	ListenHost string `json:"listenHost,omitempty"`
 	ListenPort int    `json:"listenPort"`
 	DestHost   string `json:"destHost,omitempty"`

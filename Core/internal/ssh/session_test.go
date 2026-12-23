@@ -401,3 +401,70 @@ exit 0
 	}
 	_ = term.Close()
 }
+
+func TestPrepareAskpassEnvironmentAndFD3(t *testing.T) {
+	dir := t.TempDir()
+	sshPath := filepath.Join(dir, "ssh")
+	askpass := filepath.Join(dir, "askpass")
+	if err := os.WriteFile(askpass, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatalf("write askpass: %v", err)
+	}
+	configPath := filepath.Join(dir, "no-config")
+	resolver, err := NewResolverWithAskpass(sshPath, configPath, askpass)
+	if err != nil {
+		t.Fatalf("NewResolverWithAskpass: %v", err)
+	}
+
+	env, extra, cleanup, err := resolver.PrepareAskpass("")
+	if err != nil {
+		t.Fatalf("PrepareAskpass(empty): %v", err)
+	}
+	if cleanup != nil {
+		cleanup()
+	}
+	if len(extra) != 0 {
+		t.Fatalf("extra files for empty secret = %d, want 0", len(extra))
+	}
+	for _, kv := range env {
+		if strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=") {
+			t.Fatalf("empty secret env unexpectedly has askpass: %q", kv)
+		}
+	}
+
+	secret := "askpass-fd3-secret"
+	env, extra, cleanup, err = resolver.PrepareAskpass(secret)
+	if err != nil {
+		t.Fatalf("PrepareAskpass(secret): %v", err)
+	}
+	if cleanup == nil || len(extra) != 1 {
+		t.Fatalf("PrepareAskpass(secret) extra=%d cleanup=%v", len(extra), cleanup != nil)
+	}
+	envMap := make(map[string]string, len(env))
+	for _, kv := range env {
+		name, value, _ := strings.Cut(kv, "=")
+		envMap[name] = value
+	}
+	if envMap["SSH_ASKPASS"] != askpass || envMap["SSH_ASKPASS_REQUIRE"] != "force" {
+		t.Fatalf("askpass env = %q / %q", envMap["SSH_ASKPASS"], envMap["SSH_ASKPASS_REQUIRE"])
+	}
+	if strings.Contains(strings.Join(env, "\n"), secret) {
+		t.Fatalf("secret leaked into env: %q", env)
+	}
+	buf := make([]byte, 64)
+	n, readErr := extra[0].Read(buf)
+	cleanup()
+	if readErr != nil && n == 0 {
+		t.Fatalf("read fd3 pipe: %v", readErr)
+	}
+	if got := strings.TrimSuffix(string(buf[:n]), "\n"); got != secret {
+		t.Fatalf("fd3 secret = %q, want %q", got, secret)
+	}
+
+	if _, _, _, err := resolver.PrepareAskpass("bad\nsecret"); !errors.Is(err, ErrInvalidSecret) {
+		t.Fatalf("PrepareAskpass(newline) error = %v, want ErrInvalidSecret", err)
+	}
+	noAskpass, _ := NewResolver(sshPath, configPath)
+	if _, _, _, err := noAskpass.PrepareAskpass(secret); !errors.Is(err, ErrAskpassUnavailable) {
+		t.Fatalf("PrepareAskpass(no askpass) error = %v, want ErrAskpassUnavailable", err)
+	}
+}

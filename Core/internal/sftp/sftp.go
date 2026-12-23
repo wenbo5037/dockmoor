@@ -7,9 +7,11 @@
 //   - 否则启动独立 ssh 进程，强制 StrictHostKeyChecking=yes 与 BatchMode=yes，
 //     不等待交互输入、不自动接受未知主机密钥。
 //
-// 密码与口令不进入参数、环境变量或日志；SFTP 仅使用密钥 / ssh-agent 认证，
-// 首次连接某主机必须先通过 SSH 会话完成主机指纹确认。管理器只负责 SFTP
-// 会话与目录读取，不进行任何本地文件写入。
+// 密码与口令不进入参数、环境变量或日志；独立 ssh 进程在调用方通过 Keychain
+// 提供 hostId 凭据时使用继承 fd 3 的 askpass 注入，未提供凭据时仅使用密钥 /
+// ssh-agent 或复用已认证的 ControlMaster。首次连接某主机仍必须先通过 SSH
+// 会话完成主机指纹确认（或已存在于 known_hosts），实际连接始终强制
+// StrictHostKeyChecking=yes。管理器只负责 SFTP 会话与目录读取，不进行任何本地文件写入。
 package sftp
 
 import (
@@ -163,6 +165,9 @@ func NewManager(resolver *ssh.Resolver, control *ssh.ControlManager) *Manager {
 type OpenOptions struct {
 	// AutoRetry 为 true 时，新会话建立后会自动重试同一目标主机下被内核重启中断的历史传输。
 	AutoRetry bool
+	// Secret 是调用方从系统凭据库读取的主机密码；仅用于独立 ssh 进程的 fd 3 askpass 注入，
+	// 不进入 argv、环境变量、日志或会话状态。ControlMaster 复用模式忽略该字段。
+	Secret string
 }
 
 // Open 建立一条 SFTP 会话并返回会话信息。成功后 Home 为远端初始工作目录。
@@ -191,17 +196,36 @@ func (m *Manager) OpenWithOptions(ctx context.Context, req ssh.ResolveRequest, o
 	}
 
 	mode := ModeProcess
-	args := standaloneArgs(configPath, configExists, req)
+	var args []string
 	if m.mux != nil {
 		if socketPath, active, activeErr := m.mux.ActiveSocket(req); activeErr == nil && active {
 			mode = ModeMux
 			args = muxArgs(socketPath, req.Target)
 		}
 	}
+	useAskpass := mode == ModeProcess && options.Secret != ""
+	var env []string
+	var extraFiles []*os.File
+	cleanup := func() {}
+	defer func() { cleanup() }()
+	if useAskpass {
+		env, extraFiles, cleanup, err = m.resolver.PrepareAskpass(options.Secret)
+		if err != nil {
+			return Info{}, err
+		}
+	} else {
+		env = m.resolver.NonInteractiveEnvironment()
+	}
+	if mode == ModeProcess {
+		args = standaloneArgs(configPath, configExists, req, useAskpass)
+	}
 
 	cmd := exec.Command(m.resolver.BinaryPath(), args...)
 	configureCommand(cmd)
-	cmd.Env = m.resolver.NonInteractiveEnvironment()
+	cmd.Env = env
+	if len(extraFiles) > 0 {
+		cmd.ExtraFiles = extraFiles
+	}
 	stderr := &syncBuffer{limit: maxStderrBytes}
 	cmd.Stderr = stderr
 
@@ -227,6 +251,9 @@ func (m *Manager) OpenWithOptions(ctx context.Context, req ssh.ResolveRequest, o
 	// 子进程已继承 stdin 读端与 stdout 写端，父进程只保留另一端。
 	_ = inRead.Close()
 	_ = outWrite.Close()
+	// askpass fd 3 读端已被子进程继承，立即关闭父进程副本。
+	cleanup()
+	cleanup = func() {}
 
 	done := make(chan struct{})
 	var waitErr error
@@ -614,14 +641,19 @@ func (m *Manager) effectiveStopTimeout() time.Duration {
 // 强制 StrictHostKeyChecking=yes（不自动接受未知主机密钥，变化的主机密钥直接拒绝）、
 // BatchMode=yes（不等待交互输入），并禁用用户配置中的 ControlMaster/ControlPath，
 // 确保该进程完全独立。末尾 `-s -- <target> sftp` 请求远端 SFTP 子系统。
-func standaloneArgs(configPath string, configExists bool, req ssh.ResolveRequest) []string {
-	args := []string{
-		"-o", "StrictHostKeyChecking=yes",
-		"-o", "BatchMode=yes",
+func standaloneArgs(configPath string, configExists bool, req ssh.ResolveRequest, useAskpass bool) []string {
+	args := []string{"-o", "StrictHostKeyChecking=yes"}
+	if useAskpass {
+		// BatchMode=yes 会禁用密码/口令提示，导致 SSH_ASKPASS 被忽略。
+		args = append(args, "-o", "BatchMode=no", "-o", "NumberOfPasswordPrompts=1")
+	} else {
+		args = append(args, "-o", "BatchMode=yes")
+	}
+	args = append(args,
 		"-o", "ControlMaster=no",
 		"-o", "ControlPath=none",
 		"-o", "ControlPersist=no",
-	}
+	)
 	if configExists {
 		args = append(args, "-F", configPath)
 	}

@@ -65,7 +65,8 @@ final class CoreService {
         listenHost: String?,
         listenPort: Int,
         destHost: String?,
-        destPort: Int?
+        destPort: Int?,
+        hostId: Int64? = nil
     ) async throws -> RPCForwardInfo {
         guard let client else {
             throw RPCClientError.notConnected
@@ -79,7 +80,8 @@ final class CoreService {
             listenHost: listenHost,
             listenPort: listenPort,
             destHost: destHost,
-            destPort: destPort
+            destPort: destPort,
+            hostId: hostId
         )
     }
 
@@ -107,7 +109,8 @@ final class CoreService {
         user: String?,
         port: Int?,
         configPath: String?,
-        autoRetry: Bool = false
+        autoRetry: Bool = false,
+        hostId: Int64? = nil
     ) async throws -> RPCSFTPInfo {
         guard let client else {
             throw RPCClientError.notConnected
@@ -117,7 +120,8 @@ final class CoreService {
             user: user,
             port: port,
             configPath: configPath,
-            autoRetry: autoRetry
+            autoRetry: autoRetry,
+            hostId: hostId
         )
     }
 

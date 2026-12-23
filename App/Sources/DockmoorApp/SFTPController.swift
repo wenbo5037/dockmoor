@@ -7,6 +7,7 @@ struct SFTPPrefill: Equatable {
     var target: String
     var user: String
     var port: Int
+    var hostID: Int64? = nil
 }
 
 /// 连接 SFTP 的表单状态（Sheet 绑定）。
@@ -15,16 +16,18 @@ struct SFTPPrefill: Equatable {
 final class SFTPConnectDraft: Identifiable {
     let id = UUID()
 
-    var target: String
-    var username: String
-    var portText: String
+    var target: String { didSet { clearHostIDIfChanged(oldValue, target) } }
+    var username: String { didSet { clearHostIDIfChanged(oldValue, username) } }
+    var portText: String { didSet { clearHostIDIfChanged(oldValue, portText) } }
     var configPath: String = ""
+    var hostID: Int64?
     var errorMessage: String?
     var isSaving: Bool = false
 
     init(prefill: SFTPPrefill? = nil) {
         self.target = prefill?.target ?? ""
         self.username = prefill?.user ?? ""
+        self.hostID = prefill?.hostID
         if let port = prefill?.port, port > 0 {
             self.portText = String(port)
         } else {
@@ -32,10 +35,15 @@ final class SFTPConnectDraft: Identifiable {
         }
     }
 
+    private func clearHostIDIfChanged(_ old: String, _ new: String) {
+        if old != new { hostID = nil }
+    }
+
     func apply(host: RPCHost) {
         target = host.hostname
         username = host.username
         portText = String(host.port)
+        hostID = host.id
     }
 
     func validated() throws -> ValidatedSFTPRequest {
@@ -62,7 +70,8 @@ final class SFTPConnectDraft: Identifiable {
             target: trimmedTarget,
             user: trimmedUser.isEmpty ? nil : trimmedUser,
             port: sshPort,
-            configPath: trimmedConfig.isEmpty ? nil : trimmedConfig
+            configPath: trimmedConfig.isEmpty ? nil : trimmedConfig,
+            hostID: hostID
         )
     }
 }
@@ -72,6 +81,7 @@ struct ValidatedSFTPRequest {
     let user: String?
     let port: Int?
     let configPath: String?
+    let hostID: Int64?
 }
 
 struct SFTPValidationError: LocalizedError {
@@ -174,7 +184,8 @@ final class SFTPController {
                 user: request.user,
                 port: request.port,
                 configPath: request.configPath,
-                autoRetry: true
+                autoRetry: true,
+                hostId: request.hostID
             )
             do {
                 let initial = try await core.listSFTP(id: info.id, path: "")

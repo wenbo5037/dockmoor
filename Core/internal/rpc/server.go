@@ -478,6 +478,23 @@ func (s *Server) handleLine(line []byte, state *connState) (*Response, bool) {
 	}
 }
 
+// savedHostSecret 从系统凭据库读取 hostId 对应密码。未配置凭据存储或未保存密码时
+// 返回空字符串且不报错；读取失败返回错误（调用方映射为 CodeCredentialFailed），
+// 错误信息与响应均不包含密码。
+func (s *Server) savedHostSecret(hostID int64) (string, error) {
+	if hostID <= 0 || s.credentials == nil {
+		return "", nil
+	}
+	saved, err := s.credentials.Get(context.Background(), credentials.HostAccount(hostID))
+	if err != nil && !errors.Is(err, credentials.ErrNotFound) {
+		return "", err
+	}
+	if err != nil {
+		return "", nil
+	}
+	return saved, nil
+}
+
 func (s *Server) handleSessionCreate(req Request) *Response {
 	if s.sessions == nil {
 		return errorResponse(req.ID, CodeInternalError, "sessions are not available")

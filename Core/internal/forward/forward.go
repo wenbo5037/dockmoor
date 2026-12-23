@@ -6,9 +6,10 @@
 //   - 没有可用 ControlMaster，或 `ssh -O forward` 失败时，退回启动独立的
 //     `ssh -N` 子进程（不经过 shell、参数数组、最小环境变量）并监视其生命周期。
 //
-// 密码与口令绝不进入参数、环境变量或日志；独立进程使用 BatchMode=yes 与
-// StrictHostKeyChecking=yes，未知或变化的主机密钥不会被自动接受，首次连接某主机
-// 需先通过 SSH 会话完成主机指纹确认。
+// 密码与口令绝不进入参数、环境变量或日志；独立进程在调用方通过 Keychain
+// 提供 hostId 凭据时使用继承 fd 3 的 askpass 注入（BatchMode=no），未提供凭据时
+// 仍使用 BatchMode=yes；两种模式均强制 StrictHostKeyChecking=yes，未知或变化的
+// 主机密钥不会被自动接受，首次连接某主机需先通过 SSH 会话完成主机指纹确认。
 package forward
 
 import (
@@ -157,11 +158,23 @@ func NewManager(resolver *ssh.Resolver, control *ssh.ControlManager) *Manager {
 	return m
 }
 
-// Create 创建端口转发并立即返回状态（active 或错误）。
-//   - 优先尝试已有 ControlMaster 的 `ssh -O forward`；
-//   - 不可用或失败时启动独立 `ssh -N` 进程；
-//   - 两者都失败时返回错误，不登记条目。
+// CreateOptions 控制独立端口转发进程的认证方式。
+type CreateOptions struct {
+	// Secret 是调用方从系统凭据库读取的主机密码；仅用于独立 ssh 进程的 fd 3
+	// askpass 注入，不进入 argv、环境变量、日志或转发状态。复用 ControlMaster 时忽略。
+	Secret string
+}
+
+// Create 创建端口转发并立即返回状态（active 或错误），不注入保存的主机密码。
 func (m *Manager) Create(ctx context.Context, req ssh.ResolveRequest, spec Spec) (Info, error) {
+	return m.CreateWithOptions(ctx, req, spec, CreateOptions{})
+}
+
+// CreateWithOptions 创建端口转发并立即返回状态（active 或错误）。
+//   - 优先尝试已有 ControlMaster 的 `ssh -O forward`；
+//   - 不可用或失败时启动独立 `ssh -N` 进程（可带 askpass 保存密码）；
+//   - 两者都失败时返回错误，不登记条目。
+func (m *Manager) CreateWithOptions(ctx context.Context, req ssh.ResolveRequest, spec Spec, options CreateOptions) (Info, error) {
 	if m == nil || m.resolver == nil {
 		return Info{}, ErrUnavailable
 	}
@@ -224,10 +237,28 @@ func (m *Manager) Create(ctx context.Context, req ssh.ResolveRequest, spec Spec)
 		}
 	}
 
-	args := standaloneArgs(configPath, configExists, req, flag, value)
+	useAskpass := options.Secret != ""
+	env := m.resolver.NonInteractiveEnvironment()
+	var extraFiles []*os.File
+	if useAskpass {
+		var cleanup func()
+		authEnv, authFiles, authCleanup, authErr := m.resolver.PrepareAskpass(options.Secret)
+		if authErr != nil {
+			if muxErr != nil {
+				return Info{}, fmt.Errorf("ControlMaster 转发失败：%v；独立 ssh 认证准备失败：%v", muxErr, authErr)
+			}
+			return Info{}, authErr
+		}
+		env, extraFiles, cleanup = authEnv, authFiles, authCleanup
+		defer cleanup()
+	}
+	args := standaloneArgs(configPath, configExists, req, flag, value, useAskpass)
 	cmd := exec.Command(m.resolver.BinaryPath(), args...)
 	configureCommand(cmd)
-	cmd.Env = m.resolver.NonInteractiveEnvironment()
+	cmd.Env = env
+	if len(extraFiles) > 0 {
+		cmd.ExtraFiles = extraFiles
+	}
 	stderr := &syncBuffer{limit: maxStderrBytes}
 	cmd.Stderr = stderr
 	if err := cmd.Start(); err != nil {
@@ -528,16 +559,22 @@ func (m *Manager) effectiveStopTimeout() time.Duration {
 // 强制 StrictHostKeyChecking=yes（不自动接受未知主机密钥，变化的主机密钥直接拒绝）、
 // BatchMode=yes（不等待交互输入）、ExitOnForwardFailure=yes（绑定失败即退出），
 // 并禁用用户配置中的 ControlMaster/ControlPath，确保该进程完全独立。
-func standaloneArgs(configPath string, configExists bool, req ssh.ResolveRequest, flag, value string) []string {
+func standaloneArgs(configPath string, configExists bool, req ssh.ResolveRequest, flag, value string, useAskpass bool) []string {
 	args := []string{
 		"-N",
 		"-o", "StrictHostKeyChecking=yes",
 		"-o", "ExitOnForwardFailure=yes",
-		"-o", "BatchMode=yes",
+	}
+	if useAskpass {
+		args = append(args, "-o", "BatchMode=no", "-o", "NumberOfPasswordPrompts=1")
+	} else {
+		args = append(args, "-o", "BatchMode=yes")
+	}
+	args = append(args,
 		"-o", "ControlMaster=no",
 		"-o", "ControlPath=none",
 		"-o", "ControlPersist=no",
-	}
+	)
 	if configExists {
 		args = append(args, "-F", configPath)
 	}
