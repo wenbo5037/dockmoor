@@ -6,6 +6,8 @@ import Observation
 /// 侧栏分组筛选。
 enum HostFilter: Equatable {
     case all
+    case favorites
+    case recent
     case ungrouped
     case group(Int64)
 
@@ -191,7 +193,10 @@ final class HostEditorDraft: Identifiable {
 @MainActor
 @Observable
 final class HostListController {
+    /// 当前搜索 / 分组筛选条件下的主机列表（侧栏使用）。
     private(set) var hosts: [RPCHost] = []
+    /// 不受侧栏筛选影响的主机库快照（工作台起始页快捷入口使用）。
+    private(set) var libraryHosts: [RPCHost] = []
     private(set) var groups: [RPCGroup] = []
     private(set) var tags: [RPCTag] = []
     private(set) var isLoading = false
@@ -274,6 +279,22 @@ final class HostListController {
             guard generation == hostLoadGeneration else { return }
             if filter == .ungrouped {
                 loaded = loaded.filter { $0.groupId == nil }
+            } else if filter == .favorites {
+                loaded = loaded.filter(\.favorite)
+            } else if filter == .recent {
+                loaded = loaded.filter { !$0.lastUsedAt.isEmpty }
+            }
+            if query.isEmpty, filter == .all {
+                libraryHosts = loaded
+            } else {
+                let library = try await core.listHosts(
+                    search: "",
+                    groupID: nil,
+                    sortBy: HostSortField.name.rawValue,
+                    sortDir: HostSortDirection.asc.rawValue
+                )
+                guard generation == hostLoadGeneration else { return }
+                libraryHosts = library
             }
             hosts = loaded
             errorMessage = nil
@@ -350,6 +371,15 @@ final class HostListController {
     /// - 指定分组 / 未分组：单个块（保留组标题）。
     var sections: [HostSection] {
         switch filter {
+        case .favorites:
+            return hosts.isEmpty
+                ? []
+                : [HostSection(id: "favorites", title: "收藏", hosts: hosts)]
+        case .recent:
+            let sorted = hosts.sorted { $0.lastUsedAt > $1.lastUsedAt }
+            return sorted.isEmpty
+                ? []
+                : [HostSection(id: "recent", title: "最近使用", hosts: sorted)]
         case .group(let groupID):
             let title = groups.first(where: { $0.id == groupID })?.name
             return hosts.isEmpty
@@ -386,6 +416,10 @@ final class HostListController {
         switch filter {
         case .all:
             return "全部主机"
+        case .favorites:
+            return "收藏"
+        case .recent:
+            return "最近使用"
         case .ungrouped:
             return "未分组"
         case .group(let id):

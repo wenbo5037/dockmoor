@@ -29,6 +29,7 @@ struct DockmoorApp: App {
                 .environment(appDelegate.settingsUI)
                 .environment(appDelegate.layout)
                 .environment(appDelegate.chrome)
+                .environment(appDelegate.connectionPicker)
                 .task { @MainActor in
                     await appDelegate.core.startIfNeeded()
                     if appDelegate.core.isConnected {
@@ -73,9 +74,11 @@ private struct DockmoorWorkspaceView: View {
     @Environment(TerminalSessionController.self) private var terminal
     @Environment(PortForwardController.self) private var forwards
     @Environment(SFTPController.self) private var sftp
+    @Environment(RightPanelState.self) private var rightPanel
     @Environment(SettingsStore.self) private var settings
     @Environment(WorkspaceLayout.self) private var layout
     @Environment(WorkspaceChromeState.self) private var chrome
+    @Environment(HostConnectionPickerState.self) private var connectionPicker
     @Environment(\.theme) private var theme
     @Environment(\.openSettings) private var openSettings
 
@@ -119,9 +122,49 @@ private struct DockmoorWorkspaceView: View {
                 .environment(terminal)
                 .theme(theme)
         }
+        .sheet(item: connectionPickerBinding, onDismiss: launchPendingConnection) { host in
+            HostConnectionPickerSheet(
+                host: host,
+                onChoose: { action in
+                    connectionPicker.choose(action)
+                },
+                onCancel: {
+                    connectionPicker.cancel()
+                }
+            )
+            .environment(core)
+            .theme(theme)
+        }
         .onChange(of: settings.settings.appearance.sidebarWidth) { _, newWidth in
             layout.setSidebarWidth(CGFloat(newWidth))
         }
+    }
+
+    private var connectionPickerBinding: Binding<RPCHost?> {
+        Binding(
+            get: { connectionPicker.host },
+            set: { newValue in
+                if newValue == nil {
+                    connectionPicker.cancel()
+                } else {
+                    connectionPicker.host = newValue
+                }
+            }
+        )
+    }
+
+    private func launchPendingConnection() {
+        guard let pending = connectionPicker.takePending() else { return }
+        HostConnectionLauncher.launch(
+            pending.action,
+            host: pending.host,
+            core: core,
+            terminal: terminal,
+            layout: layout,
+            rightPanel: rightPanel,
+            sftp: sftp,
+            forwards: forwards
+        )
     }
 
     // MARK: - 顶部工具栏（高 44）

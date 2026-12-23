@@ -27,6 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let layout: WorkspaceLayout
     /// 主窗口顶部弹出菜单状态（新建连接）。
     let chrome = WorkspaceChromeState()
+    /// 主机统一连接选择器状态。
+    let connectionPicker = HostConnectionPickerState()
     private var terminationInProgress = false
 
     override init() {

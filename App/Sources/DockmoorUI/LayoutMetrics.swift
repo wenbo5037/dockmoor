@@ -35,8 +35,8 @@ public enum LayoutMetrics {
 
     // MARK: 列表与输入
 
-    /// 主机列表行高。
-    public static let hostRowHeight: CGFloat = 38
+    /// 主机列表行高（J3：两行文字 + 协议徽标 + 快捷连接按钮）。
+    public static let hostRowHeight: CGFloat = 56
     /// 搜索框高度。
     public static let searchFieldHeight: CGFloat = 32
     /// 列表项左右内边距。

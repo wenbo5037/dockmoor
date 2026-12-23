@@ -9,6 +9,11 @@ struct HostSidebarView: View {
     @Environment(CoreService.self) private var core
     @Environment(HostListController.self) private var hosts
     @Environment(TerminalSessionController.self) private var terminal
+    @Environment(SFTPController.self) private var sftp
+    @Environment(PortForwardController.self) private var forwards
+    @Environment(RightPanelState.self) private var rightPanel
+    @Environment(WorkspaceLayout.self) private var layout
+    @Environment(HostConnectionPickerState.self) private var connectionPicker
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -16,6 +21,10 @@ struct HostSidebarView: View {
             searchField
                 .padding(.horizontal, LayoutMetrics.spacingS)
                 .padding(.top, LayoutMetrics.spacingS)
+
+            quickFilterRow
+                .padding(.horizontal, LayoutMetrics.spacingS)
+                .padding(.top, LayoutMetrics.spacingXS)
 
             filterAndAddRow
                 .padding(.horizontal, LayoutMetrics.spacingS)
@@ -119,6 +128,72 @@ struct HostSidebarView: View {
         )
     }
 
+    // MARK: - 快捷视图（全部 / 收藏 / 最近）
+
+    private var quickFilterRow: some View {
+        HStack(spacing: 6) {
+            quickFilterButton(
+                title: "全部",
+                systemImage: "square.grid.2x2",
+                active: hosts.filter != .favorites && hosts.filter != .recent
+            ) {
+                hosts.selectFilter(.all, core: core)
+            }
+            quickFilterButton(
+                title: "收藏",
+                systemImage: "star",
+                active: hosts.filter == .favorites
+            ) {
+                hosts.selectFilter(.favorites, core: core)
+            }
+            quickFilterButton(
+                title: "最近",
+                systemImage: "clock",
+                active: hosts.filter == .recent
+            ) {
+                hosts.selectFilter(.recent, core: core)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func quickFilterButton(
+        title: String,
+        systemImage: String,
+        active: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 10, weight: .semibold))
+                Text(verbatim: title)
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(
+                active ? theme.listSelectionForeground.color : theme.textSecondary.color
+            )
+            .padding(.horizontal, 8)
+            .frame(height: 26)
+            .background(
+                active ? theme.listSelectionBackground.color : Color.clear,
+                in: RoundedRectangle(cornerRadius: 6)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(
+                        active ? theme.focusBorder.color.opacity(0.45) : theme.panelBorder.color.opacity(0.28),
+                        lineWidth: LayoutMetrics.borderWidth
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!core.isConnected)
+        .help("查看\(title)主机")
+    }
+
     // MARK: - 分组筛选 + 新增
 
     private var filterAndAddRow: some View {
@@ -133,6 +208,16 @@ struct HostSidebarView: View {
                     hosts.selectFilter(.ungrouped, core: core)
                 } label: {
                     filterMenuLabel("未分组", checked: hosts.filter == .ungrouped)
+                }
+                Button {
+                    hosts.selectFilter(.favorites, core: core)
+                } label: {
+                    filterMenuLabel("收藏", checked: hosts.filter == .favorites)
+                }
+                Button {
+                    hosts.selectFilter(.recent, core: core)
+                } label: {
+                    filterMenuLabel("最近使用", checked: hosts.filter == .recent)
                 }
                 Divider()
                 ForEach(hosts.groups) { group in
@@ -215,7 +300,7 @@ struct HostSidebarView: View {
 
     private var listHeaderRow: some View {
         HStack(spacing: LayoutMetrics.spacingXS) {
-            Text(verbatim: "主机")
+            Text(verbatim: hosts.currentFilterTitle)
                 .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .semibold))
                 .foregroundStyle(theme.textSecondary.color)
             Text(verbatim: "\(hosts.hosts.count)")
@@ -307,24 +392,13 @@ struct HostSidebarView: View {
                                 hosts.select(host)
                             },
                             onConnect: {
-                                guard core.isConnected else { return }
-                                hosts.select(host)
-                                terminal.openSSH(host: host, core: core)
+                                launch(.ssh, host: host)
                             },
-                            onConnectRDP: {
-                                guard core.isConnected else { return }
-                                hosts.select(host)
-                                terminal.openRDP(host: host, core: core)
+                            onChooseConnection: {
+                                showConnectionPicker(for: host)
                             },
-                            onConnectTelnet: {
-                                guard core.isConnected else { return }
-                                hosts.select(host)
-                                terminal.prepareTelnetSheet(host: host, core: core)
-                            },
-                            onConnectVNC: {
-                                guard core.isConnected else { return }
-                                hosts.select(host)
-                                terminal.prepareVNCSheet(host: host, core: core)
+                            onAction: { action in
+                                launch(action, host: host)
                             },
                             onEdit: {
                                 hosts.beginEditHost(host)
@@ -340,6 +414,27 @@ struct HostSidebarView: View {
         }
     }
 
+    private func launch(_ action: HostConnectionAction, host: RPCHost) {
+        guard core.isConnected else { return }
+        hosts.select(host)
+        HostConnectionLauncher.launch(
+            action,
+            host: host,
+            core: core,
+            terminal: terminal,
+            layout: layout,
+            rightPanel: rightPanel,
+            sftp: sftp,
+            forwards: forwards
+        )
+    }
+
+    private func showConnectionPicker(for host: RPCHost) {
+        guard core.isConnected else { return }
+        hosts.select(host)
+        connectionPicker.present(for: host)
+    }
+
     @ViewBuilder
     private var emptyStateView: some View {
         if hosts.isSearchActive {
@@ -349,6 +444,22 @@ struct HostSidebarView: View {
                 actionTitle: "清除搜索"
             ) {
                 hosts.clearSearch(core: core)
+            }
+        } else if hosts.filter == .favorites {
+            emptyNotice(
+                title: "暂无收藏主机",
+                detail: "在新增或编辑主机时勾选“收藏主机”，收藏的主机会固定显示在这里。",
+                actionTitle: "查看全部主机"
+            ) {
+                hosts.selectFilter(.all, core: core)
+            }
+        } else if hosts.filter == .recent {
+            emptyNotice(
+                title: "暂无最近使用记录",
+                detail: "成功发起过连接的主机会按最近使用时间显示在这里。",
+                actionTitle: "查看全部主机"
+            ) {
+                hosts.selectFilter(.all, core: core)
             }
         } else if hosts.filter != .all {
             emptyNotice(
@@ -497,17 +608,15 @@ private struct HostSectionHeaderView: View {
     }
 }
 
-/// 主机列表行：行高 38、左右内边距 12、主次文字间距 4；
-/// 单击选中、双击通过 Go 内核建立 SSH 会话，菜单提供连接 / 编辑 / 删除。
+/// 主机列表行：名称/收藏/标签数 + 地址 + 协议徽标，右侧提供“选择连接方式…”与“更多”菜单。
 private struct HostRowView: View {
     let host: RPCHost
     let selected: Bool
     let canConnect: Bool
     let onSelect: () -> Void
     let onConnect: () -> Void
-    let onConnectRDP: () -> Void
-    let onConnectTelnet: () -> Void
-    let onConnectVNC: () -> Void
+    let onChooseConnection: () -> Void
+    let onAction: (HostConnectionAction) -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
 
@@ -550,15 +659,15 @@ private struct HostRowView: View {
             Image(systemName: "server.rack")
                 .font(.system(size: LayoutMetrics.fontSizeSecondary))
                 .foregroundStyle(primaryColor.color.opacity(0.9))
-                .frame(width: 20, height: 20)
+                .frame(width: 24, height: 24)
                 .background(
                     theme.activityBarBackground.color,
-                    in: RoundedRectangle(cornerRadius: 4)
+                    in: RoundedRectangle(cornerRadius: 5)
                 )
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Text(verbatim: host.name)
-                        .font(.system(size: LayoutMetrics.fontSizeBody))
+                        .font(.system(size: LayoutMetrics.fontSizeBody, weight: .medium))
                         .foregroundStyle(primaryColor.color)
                         .lineLimit(1)
                     if host.favorite {
@@ -566,16 +675,27 @@ private struct HostRowView: View {
                             .font(.system(size: 9))
                             .foregroundStyle(theme.focusBorder.color)
                     }
+                    if !host.tags.isEmpty {
+                        HStack(spacing: 2) {
+                            Image(systemName: "tag.fill")
+                                .font(.system(size: 8))
+                            Text(verbatim: "\(host.tags.count)")
+                                .font(.system(size: 9, weight: .medium))
+                        }
+                        .foregroundStyle(secondaryColor.color)
+                        .help("标签：" + host.tags.joined(separator: "、"))
+                    }
                 }
                 Text(verbatim: secondaryText)
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
+                    .font(.system(size: 11.5))
                     .foregroundStyle(secondaryColor.color)
                     .lineLimit(1)
+                HostProtocolBadgesView(host: host, theme: theme)
             }
             Spacer(minLength: 0)
         }
         .padding(.leading, LayoutMetrics.listItemHorizontalPadding)
-        .padding(.trailing, LayoutMetrics.listItemHorizontalPadding + LayoutMetrics.minHitTarget)
+        .padding(.trailing, 60)
         .frame(height: LayoutMetrics.hostRowHeight)
         .background(selected ? theme.listSelectionBackground.color : Color.clear)
         .contentShape(Rectangle())
@@ -586,93 +706,99 @@ private struct HostRowView: View {
             )
         )
         .overlay(alignment: .trailing) {
-            Menu {
+            HStack(spacing: 0) {
                 Button {
-                    onConnect()
+                    onChooseConnection()
                 } label: {
-                    Label("连接（SSH）", systemImage: "terminal")
+                    Image(systemName: "arrow.up.right.circle")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(secondaryColor.color)
+                        .frame(width: 24, height: LayoutMetrics.minHitTarget)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .disabled(!canConnect)
-                Button {
-                    onConnectRDP()
+                .help("选择连接方式…")
+
+                Menu {
+                    hostMenuContent
                 } label: {
-                    Label("通过 RDP 连接…", systemImage: "rectangle.on.rectangle")
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
+                        .foregroundStyle(secondaryColor.color)
+                        .frame(width: 26, height: LayoutMetrics.minHitTarget)
+                        .contentShape(Rectangle())
                 }
-                .disabled(!canConnect)
-                Button {
-                    onConnectTelnet()
-                } label: {
-                    Label("通过 Telnet 连接…（明文）", systemImage: "network")
-                }
-                .disabled(!canConnect)
-                Button {
-                    onConnectVNC()
-                } label: {
-                    Label("通过 VNC 连接…（SSH 隧道）", systemImage: "display")
-                }
-                .disabled(!canConnect)
-                Button {
-                    onEdit()
-                } label: {
-                    Label("编辑…", systemImage: "pencil")
-                }
-                Divider()
-                Button(role: .destructive) {
-                    onDelete()
-                } label: {
-                    Label("删除…", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary, weight: .medium))
-                    .foregroundStyle(secondaryColor.color)
-                    .frame(width: LayoutMetrics.minHitTarget, height: LayoutMetrics.minHitTarget)
-                    .contentShape(Rectangle())
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("主机操作")
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .padding(.trailing, 2)
-            .help("主机操作")
+            .padding(.trailing, 4)
         }
         .contextMenu {
-            Button {
-                onConnect()
-            } label: {
-                Label("连接（SSH）", systemImage: "terminal")
-            }
-            .disabled(!canConnect)
-            Button {
-                onConnectRDP()
-            } label: {
-                Label("通过 RDP 连接…", systemImage: "rectangle.on.rectangle")
-            }
-            .disabled(!canConnect)
-            Button {
-                onConnectTelnet()
-            } label: {
-                Label("通过 Telnet 连接…（明文）", systemImage: "network")
-            }
-            .disabled(!canConnect)
-            Button {
-                onConnectVNC()
-            } label: {
-                Label("通过 VNC 连接…（SSH 隧道）", systemImage: "display")
-            }
-            .disabled(!canConnect)
-            Button {
-                onEdit()
-            } label: {
-                Label("编辑…", systemImage: "pencil")
-            }
-            Divider()
-            Button(role: .destructive) {
-                onDelete()
-            } label: {
-                Label("删除…", systemImage: "trash")
-            }
+            hostMenuContent
         }
-        .help(canConnect ? "双击通过 SSH 连接到 \(secondaryText)；更多菜单可选择 RDP / Telnet / VNC\n\(helpText)" : "内核未连接")
+        .help(canConnect ? "双击通过 SSH 连接到 \(secondaryText)；点击连接按钮选择 SFTP / RDP / VNC / Telnet / 端口转发\n\(helpText)" : "内核未连接")
+    }
+
+    @ViewBuilder
+    private var hostMenuContent: some View {
+        Button {
+            onConnect()
+        } label: {
+            Label("连接（SSH）", systemImage: "terminal")
+        }
+        .disabled(!canConnect)
+        Button {
+            onChooseConnection()
+        } label: {
+            Label("选择连接方式…", systemImage: "point.3.connected.trianglepath.dotted")
+        }
+        .disabled(!canConnect)
+        Divider()
+        Button {
+            onAction(.sftp)
+        } label: {
+            Label("打开 SFTP…", systemImage: "folder")
+        }
+        .disabled(!canConnect)
+        Button {
+            onAction(.rdp)
+        } label: {
+            Label("通过 RDP 连接…", systemImage: "rectangle.on.rectangle")
+        }
+        .disabled(!canConnect)
+        Button {
+            onAction(.vnc)
+        } label: {
+            Label("通过 VNC 连接…（SSH 隧道）", systemImage: "display")
+        }
+        .disabled(!canConnect)
+        Button {
+            onAction(.telnet)
+        } label: {
+            Label("通过 Telnet 连接…（明文）", systemImage: "network")
+        }
+        .disabled(!canConnect)
+        Button {
+            onAction(.portForward)
+        } label: {
+            Label("新建端口转发…", systemImage: "arrow.left.arrow.right")
+        }
+        .disabled(!canConnect)
+        Divider()
+        Button {
+            onEdit()
+        } label: {
+            Label("编辑…", systemImage: "pencil")
+        }
+        Divider()
+        Button(role: .destructive) {
+            onDelete()
+        } label: {
+            Label("删除…", systemImage: "trash")
+        }
     }
 }
 

@@ -195,14 +195,14 @@ struct WorkspaceHomeView: View {
             HStack {
                 sectionTitle("主机快捷入口")
                 Spacer(minLength: 0)
-                if !hosts.hosts.isEmpty {
-                    Text(verbatim: "主机库 \(hosts.hosts.count) 台")
+                if !hosts.libraryHosts.isEmpty {
+                    Text(verbatim: "主机库 \(hosts.libraryHosts.count) 台")
                         .font(.system(size: 11))
                         .foregroundStyle(theme.textDisabled.color)
                 }
             }
 
-            if let error = hosts.errorMessage, hosts.hosts.isEmpty {
+            if let error = hosts.errorMessage, hosts.libraryHosts.isEmpty {
                 emptyCard(
                     title: "主机列表加载失败",
                     detail: error,
@@ -212,7 +212,7 @@ struct WorkspaceHomeView: View {
                         await hosts.reload(core: core)
                     }
                 }
-            } else if hosts.hosts.isEmpty {
+            } else if hosts.libraryHosts.isEmpty {
                 emptyCard(
                     title: "主机库为空",
                     detail: "新增一台主机后，可在这里一键发起 SSH 连接，或在左侧按协议连接。",
@@ -241,13 +241,13 @@ struct WorkspaceHomeView: View {
                 if result.count >= 4 { return }
             }
         }
-        append(hosts.hosts.filter(\.favorite))
+        append(hosts.libraryHosts.filter(\.favorite))
         append(
-            hosts.hosts
+            hosts.libraryHosts
                 .filter { !$0.lastUsedAt.isEmpty }
                 .sorted { $0.lastUsedAt > $1.lastUsedAt }
         )
-        append(hosts.hosts)
+        append(hosts.libraryHosts)
         return result
     }
 
@@ -283,12 +283,7 @@ struct WorkspaceHomeView: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Text(verbatim: "SSH")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(theme.textSecondary.color)
-                    .padding(.horizontal, 6)
-                    .frame(height: 20)
-                    .background(theme.badgeBackground.color, in: Capsule())
+                HostProtocolBadgesView(host: host, theme: theme)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(theme.textDisabled.color)
