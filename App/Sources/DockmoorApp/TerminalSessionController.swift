@@ -1417,12 +1417,11 @@ final class TerminalSessionController {
         }
     }
 
-    /// 内核连接就绪后创建首个本地终端标签；重复调用无副作用。
+    /// 内核连接就绪后初始化控制器；不再自动打开本地终端，由工作台起始页或工具栏发起会话。
     func startIfNeeded(core: CoreService) async {
         guard !didInitialize else { return }
         didInitialize = true
         self.core = core
-        openLocalTab(core: core)
     }
 
     /// 新建本地终端标签并立即选中。

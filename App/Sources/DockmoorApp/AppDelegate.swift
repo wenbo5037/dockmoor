@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settingsUI: SettingsUIState
     /// 主窗口骨架布局状态（侧边栏宽度、右侧面板折叠）。
     let layout: WorkspaceLayout
+    /// 主窗口顶部弹出菜单状态（新建连接）。
+    let chrome = WorkspaceChromeState()
     private var terminationInProgress = false
 
     override init() {

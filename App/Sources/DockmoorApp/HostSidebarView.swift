@@ -361,7 +361,7 @@ struct HostSidebarView: View {
         } else {
             emptyNotice(
                 title: "主机库为空",
-                detail: "新增一台主机后，双击即可通过 Go 内核发起 SSH 连接。",
+                detail: "新增一台主机后，双击即可发起 SSH 连接。",
                 actionTitle: "新增主机"
             ) {
                 hosts.beginCreateHost()

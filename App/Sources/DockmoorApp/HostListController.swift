@@ -338,6 +338,11 @@ final class HostListController {
         selectedHostID = host.id
     }
 
+    var selectedHost: RPCHost? {
+        guard let id = selectedHostID else { return nil }
+        return hosts.first(where: { $0.id == id })
+    }
+
     // MARK: - 分组展示
 
     /// 当前筛选结果按分组切块：

@@ -28,6 +28,7 @@ struct DockmoorApp: App {
                 .environment(appDelegate.themeCatalog)
                 .environment(appDelegate.settingsUI)
                 .environment(appDelegate.layout)
+                .environment(appDelegate.chrome)
                 .task { @MainActor in
                     await appDelegate.core.startIfNeeded()
                     if appDelegate.core.isConnected {
@@ -42,6 +43,9 @@ struct DockmoorApp: App {
             width: LayoutMetrics.windowDefaultWidth,
             height: LayoutMetrics.windowDefaultHeight
         )
+        .commands {
+            DockmoorCommands(app: appDelegate)
+        }
 
         Settings {
             SettingsRootView()
@@ -65,11 +69,13 @@ private struct WorkspaceRootView: View {
 
 private struct DockmoorWorkspaceView: View {
     @Environment(CoreService.self) private var core
+    @Environment(HostListController.self) private var hosts
     @Environment(TerminalSessionController.self) private var terminal
     @Environment(PortForwardController.self) private var forwards
     @Environment(SFTPController.self) private var sftp
     @Environment(SettingsStore.self) private var settings
     @Environment(WorkspaceLayout.self) private var layout
+    @Environment(WorkspaceChromeState.self) private var chrome
     @Environment(\.theme) private var theme
     @Environment(\.openSettings) private var openSettings
 
@@ -123,7 +129,7 @@ private struct DockmoorWorkspaceView: View {
     private var toolbar: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
             Text(verbatim: "Dockmoor")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(theme.titleBarForeground.color)
             Rectangle()
                 .fill(theme.sidebarBorder.color.opacity(0.6))
@@ -136,61 +142,134 @@ private struct DockmoorWorkspaceView: View {
                 .foregroundStyle(theme.textSecondary.color)
                 .lineLimit(1)
 
+            Rectangle()
+                .fill(theme.sidebarBorder.color.opacity(0.35))
+                .frame(
+                    width: LayoutMetrics.structureLineWidth,
+                    height: LayoutMetrics.spacingM
+                )
+
+            newConnectionMenu
+
             Spacer(minLength: LayoutMetrics.spacingM)
-
-            Button {
-                terminal.openSerialSheet(core: core)
-            } label: {
-                Text(verbatim: "串口")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingS)
-                    .frame(height: LayoutMetrics.toolbarButtonHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-                    .opacity(core.isConnected ? 1 : 0.45)
-            }
-            .buttonStyle(.plain)
-            .disabled(!core.isConnected)
-            .help("打开串口会话…")
-
-            Button {
-                openSettings()
-            } label: {
-                Text(verbatim: "设置")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingS)
-                    .frame(height: LayoutMetrics.toolbarButtonHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
-            }
-            .buttonStyle(.plain)
-            .help("打开 Dockmoor 设置")
 
             Button {
                 layout.toggleRightPanel()
             } label: {
-                Text(verbatim: layout.isRightPanelVisible ? "隐藏面板" : "显示面板")
-                    .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                    .foregroundStyle(theme.buttonForeground.color)
-                    .padding(.horizontal, LayoutMetrics.spacingS)
-                    .frame(height: LayoutMetrics.toolbarButtonHeight)
-                    .background(
-                        theme.buttonBackground.color,
-                        in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                    )
+                WorkspaceButtonLabel(
+                    title: layout.isRightPanelVisible ? "隐藏面板" : "显示面板",
+                    systemImage: "sidebar.right",
+                    kind: .secondary,
+                    theme: theme
+                )
             }
-            .buttonStyle(.plain)
-            .help("显示或隐藏右侧面板")
+            .buttonStyle(WorkspaceButtonStyle())
+            .help(layout.isRightPanelVisible ? "隐藏右侧面板（⌘⇧B）" : "显示右侧面板（⌘⇧B）")
+
+            Button {
+                openSettings()
+            } label: {
+                WorkspaceButtonLabel(
+                    title: "设置",
+                    systemImage: "gearshape",
+                    kind: .secondary,
+                    theme: theme
+                )
+            }
+            .buttonStyle(WorkspaceButtonStyle())
+            .help("打开 Dockmoor 设置（⌘,）")
         }
         .padding(.horizontal, LayoutMetrics.spacingM)
         .frame(height: LayoutMetrics.toolbarHeight)
         .background(theme.titleBarBackground.color)
+    }
+
+    private var newConnectionMenu: some View {
+        Button {
+            chrome.isNewConnectionMenuPresented.toggle()
+        } label: {
+            WorkspaceButtonLabel(
+                title: "新建连接",
+                systemImage: "plus",
+                kind: .primary,
+                theme: theme
+            )
+        }
+        .buttonStyle(WorkspaceButtonStyle())
+        .disabled(!core.isConnected)
+        .help("新建主机、本地终端或串口会话")
+        .popover(isPresented: newConnectionMenuBinding, arrowEdge: .bottom) {
+            newConnectionPopover
+                .theme(theme)
+        }
+    }
+
+    private var newConnectionMenuBinding: Binding<Bool> {
+        Binding(
+            get: { chrome.isNewConnectionMenuPresented },
+            set: { chrome.isNewConnectionMenuPresented = $0 }
+        )
+    }
+
+    private var newConnectionPopover: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            popoverRow(
+                title: "新建主机…",
+                systemImage: "plus.rectangle.on.folder",
+                shortcut: "⌘N"
+            ) {
+                chrome.isNewConnectionMenuPresented = false
+                hosts.beginCreateHost()
+            }
+
+            popoverRow(
+                title: "新建本地终端",
+                systemImage: "terminal",
+                shortcut: "⌘T"
+            ) {
+                chrome.isNewConnectionMenuPresented = false
+                _ = terminal.openLocalTab(core: core)
+            }
+
+            popoverRow(
+                title: "打开串口会话…",
+                systemImage: "cable.connector",
+                shortcut: "⌘⇧T"
+            ) {
+                chrome.isNewConnectionMenuPresented = false
+                terminal.openSerialSheet(core: core)
+            }
+        }
+        .padding(8)
+        .frame(width: 244, alignment: .leading)
+        .background(theme.overlayBackground.color)
+    }
+
+    private func popoverRow(
+        title: String,
+        systemImage: String,
+        shortcut: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: LayoutMetrics.spacingXS) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(theme.textSecondary.color)
+                    .frame(width: 18)
+                Text(verbatim: title)
+                    .font(.system(size: LayoutMetrics.fontSizeBody))
+                    .foregroundStyle(theme.textPrimary.color)
+                Spacer(minLength: LayoutMetrics.spacingS)
+                Text(verbatim: shortcut)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(theme.textDisabled.color)
+            }
+            .padding(.horizontal, LayoutMetrics.spacingXS)
+            .frame(height: 30)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ChromeMenuItemButtonStyle(theme: theme))
     }
 
     // MARK: - 主体：侧边栏 | 主列 | 右侧面板
@@ -232,28 +311,36 @@ private struct DockmoorWorkspaceView: View {
 
     private var statusBar: some View {
         HStack(spacing: LayoutMetrics.spacingS) {
-            statusItem(text: coreStatusText, color: coreStatusColor)
+            statusItem(
+                text: coreStatusText,
+                color: coreStatusColor,
+                help: coreStatusDetail
+            )
             Spacer(minLength: LayoutMetrics.spacingM)
             if let text = sftpStatusText {
-                statusItem(text: text, color: theme.success)
+                statusItem(text: text, color: theme.success, help: "SFTP 会话状态")
             }
             if let text = forwardStatusText {
-                statusItem(text: text, color: forwardStatusColor)
+                statusItem(text: text, color: forwardStatusColor, help: "端口转发状态")
             }
             if let text = terminalStatusText {
-                statusItem(text: text, color: terminalStatusColor)
+                statusItem(
+                    text: text,
+                    color: terminalStatusColor,
+                    help: terminalStatusDetail ?? text
+                )
             }
-            Text(verbatim: theme.name)
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.statusBarForeground.color.opacity(0.85))
-                .lineLimit(1)
         }
         .padding(.horizontal, LayoutMetrics.spacingS)
         .frame(height: LayoutMetrics.statusBarHeight)
         .background(theme.statusBarBackground.color)
     }
 
-    private func statusItem(text: String, color: ThemeColor) -> some View {
+    private func statusItem(
+        text: String,
+        color: ThemeColor,
+        help: String
+    ) -> some View {
         HStack(spacing: LayoutMetrics.spacingXS) {
             Circle()
                 .fill(color.color)
@@ -263,6 +350,7 @@ private struct DockmoorWorkspaceView: View {
                 .foregroundStyle(theme.statusBarForeground.color)
                 .lineLimit(1)
         }
+        .help(help)
     }
 
     // MARK: - 状态文字
@@ -275,13 +363,24 @@ private struct DockmoorWorkspaceView: View {
             return "等待内核就绪…"
         case .handshaking:
             return "正在与内核握手…"
-        case .connected(let info):
-            let suffix = info.attachedToExisting ? "（已有实例）" : ""
-            return "内核已连接 · dockmoord \(info.coreVersion) · \(info.platform) · PID \(info.pid)\(suffix)"
-        case .failed(let message):
-            return "内核不可用：\(message)"
+        case .connected:
+            return "内核已连接"
+        case .failed:
+            return "内核不可用"
         case .stopping:
             return "正在关闭内核…"
+        }
+    }
+
+    private var coreStatusDetail: String {
+        switch core.state {
+        case .connected(let info):
+            let suffix = info.attachedToExisting ? "（已有实例）" : ""
+            return "dockmoord \(info.coreVersion) · \(info.platform) · PID \(info.pid)\(suffix) · 主题 \(theme.name)"
+        case .failed(let message):
+            return "内核不可用：\(message)"
+        default:
+            return coreStatusText
         }
     }
 
@@ -361,7 +460,64 @@ private struct DockmoorWorkspaceView: View {
         )
     }
 
+    /// 状态栏只显示当前会话的一句话摘要；sessionId / PID / 完整错误放进 tooltip。
     private var terminalStatusText: String? {
+        guard let tab = terminal.selectedTab else { return nil }
+        let prefix = tab.title
+        switch tab.state {
+        case .idle:
+            return nil
+        case .starting:
+            return tab.kind.isSerial ? "\(prefix) · 正在打开串口" : "\(prefix) · 正在启动"
+        case .connecting:
+            if tab.kind.isRDP {
+                return "\(prefix) · 正在连接 RDP"
+            }
+            if tab.kind.isTelnet {
+                return "\(prefix) · 正在连接 Telnet（明文）"
+            }
+            if tab.kind.isVNC {
+                return "\(prefix) · 正在连接 VNC"
+            }
+            return "\(prefix) · 正在连接"
+        case .connected:
+            if tab.kind.isSerial {
+                return "\(prefix) · 串口已打开"
+            }
+            if tab.kind.isRDP {
+                let resolution = tab.activePane?.rdpResolution.label ?? RDPResolution.hd.label
+                return "\(prefix) · RDP 已连接（\(resolution)）"
+            }
+            if tab.kind.isTelnet {
+                return "\(prefix) · Telnet 已连接（明文）"
+            }
+            if tab.kind.isVNC {
+                return "\(prefix) · VNC 已连接（SSH 隧道）"
+            }
+            return "\(prefix) · 已连接"
+        case .exited(let code):
+            if tab.kind.isSerial {
+                return "\(prefix) · 串口已关闭（\(code)）"
+            }
+            if tab.kind.isRDP {
+                return "\(prefix) · RDP 已结束（\(code)）"
+            }
+            if tab.kind.isTelnet {
+                return "\(prefix) · Telnet 已结束（\(code)）"
+            }
+            if tab.kind.isVNC {
+                return "\(prefix) · VNC 已结束（\(code)）"
+            }
+            return "\(prefix) · 已退出（\(code)）"
+        case .failed:
+            if tab.kind.isSerial {
+                return "\(prefix) · 串口打开失败"
+            }
+            return "\(prefix) · 连接失败"
+        }
+    }
+
+    private var terminalStatusDetail: String? {
         guard let tab = terminal.selectedTab else { return nil }
         let prefix = tab.title
         let isSerial = tab.kind.isSerial
@@ -400,32 +556,8 @@ private struct DockmoorWorkspaceView: View {
             }
             return "\(prefix) · 已连接 · \(sessionID) · PID \(pid)"
         case .exited(let code):
-            if isSerial {
-                return "\(prefix) · 串口已关闭（退出码 \(code)）"
-            }
-            if isRDP {
-                return "\(prefix) · RDP 会话已结束（退出码 \(code)）"
-            }
-            if isTelnet {
-                return "\(prefix) · Telnet 会话已结束（退出码 \(code)）"
-            }
-            if isVNC {
-                return "\(prefix) · VNC 会话已结束（退出码 \(code)）"
-            }
-            return "\(prefix) · 已退出（退出码 \(code)）"
+            return "\(prefix) · 会话已结束（退出码 \(code)）"
         case .failed(let message):
-            if isSerial {
-                return "\(prefix) · 串口打开失败：\(message)"
-            }
-            if isRDP {
-                return "\(prefix) · RDP 失败：\(message)"
-            }
-            if isTelnet {
-                return "\(prefix) · Telnet 失败：\(message)"
-            }
-            if isVNC {
-                return "\(prefix) · VNC 失败：\(message)"
-            }
             return "\(prefix) · 连接失败：\(message)"
         }
     }

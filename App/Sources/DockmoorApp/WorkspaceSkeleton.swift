@@ -320,7 +320,7 @@ struct MainColumnView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(theme.windowBackground.color)
             } else {
-                emptyWorkspace
+                WorkspaceHomeView()
             }
         } else {
             VStack(spacing: LayoutMetrics.spacingS) {
@@ -335,53 +335,6 @@ struct MainColumnView: View {
             .padding(LayoutMetrics.spacingL)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-    }
-
-    private var emptyWorkspace: some View {
-        VStack(spacing: LayoutMetrics.spacingS) {
-            Text(verbatim: "没有打开的会话")
-                .font(.system(size: LayoutMetrics.fontSizeGroupTitle, weight: .medium))
-                .foregroundStyle(theme.textPrimary.color)
-            Text(verbatim: "在左侧双击主机发起 SSH 连接，通过主机菜单选择 RDP / Telnet，或新建本地终端、打开串口会话。")
-                .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                .foregroundStyle(theme.textSecondary.color)
-                .multilineTextAlignment(.center)
-            HStack(spacing: LayoutMetrics.spacingS) {
-                Button {
-                    _ = terminal.openLocalTab(core: core)
-                } label: {
-                    Text(verbatim: "新建本地终端")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                        .foregroundStyle(theme.buttonForeground.color)
-                        .padding(.horizontal, LayoutMetrics.spacingS)
-                        .frame(height: LayoutMetrics.controlHeight)
-                        .background(
-                            theme.buttonBackground.color,
-                            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        )
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    terminal.openSerialSheet(core: core)
-                } label: {
-                    Text(verbatim: "打开串口会话")
-                        .font(.system(size: LayoutMetrics.fontSizeSecondary))
-                        .foregroundStyle(theme.buttonForeground.color)
-                        .padding(.horizontal, LayoutMetrics.spacingS)
-                        .frame(height: LayoutMetrics.controlHeight)
-                        .background(
-                            theme.buttonBackground.color,
-                            in: RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
-                        )
-                }
-                .buttonStyle(.plain)
-                .disabled(!core.isConnected)
-                .opacity(core.isConnected ? 1 : 0.45)
-            }
-        }
-        .padding(LayoutMetrics.spacingL)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var placeholderText: String {
