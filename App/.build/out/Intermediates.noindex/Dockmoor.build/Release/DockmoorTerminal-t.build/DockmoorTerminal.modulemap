@@ -1,4 +1,0 @@
-module DockmoorTerminal {
-header "DockmoorTerminal-Swift.h"
-export *
-}

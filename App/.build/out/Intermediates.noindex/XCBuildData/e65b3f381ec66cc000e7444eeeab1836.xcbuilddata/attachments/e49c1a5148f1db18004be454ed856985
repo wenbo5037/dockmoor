@@ -1,4 +1,0 @@
-module DockmoorUI {
-header "DockmoorUI-Swift.h"
-export *
-}

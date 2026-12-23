@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Swift / Xcode build outputs
+.build/
+App/.build/
+App/.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Dockmoor build outputs and signing intermediates
+build/
+*.app
+
+# Go build / test outputs
+Core/bin/
+*.test
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local logs
+*.log
